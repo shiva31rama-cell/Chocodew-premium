@@ -1,0 +1,93 @@
+/* Telugu typography refinement
+   Keep the Chocodew Latin wordmark untouched while giving all Telugu UI copy
+   a consistent, readable native Telugu typeface. */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700;800&display=swap');
+
+html[lang='te'] body,
+html[lang='te'] button,
+html[lang='te'] input,
+html[lang='te'] textarea,
+html[lang='te'] select {
+  font-family:'Noto Sans Telugu','Nirmala UI','Noto Sans',sans-serif !important;
+  font-synthesis:none;
+}
+
+html[lang='te'] .hero,
+html[lang='te'] .hero p,
+html[lang='te'] .hero h1,
+html[lang='te'] .hero h2,
+html[lang='te'] .hero h3,
+html[lang='te'] .hero-search,
+html[lang='te'] .sticky-nav,
+html[lang='te'] .chips,
+html[lang='te'] .menu-section,
+html[lang='te'] .section-head,
+html[lang='te'] .section-head h2,
+html[lang='te'] .section-head p,
+html[lang='te'] .card,
+html[lang='te'] .card h3,
+html[lang='te'] .card p,
+html[lang='te'] .card button,
+html[lang='te'] .detail,
+html[lang='te'] .detail h2,
+html[lang='te'] .detail p,
+html[lang='te'] .detail button,
+html[lang='te'] .drawer,
+html[lang='te'] .drawer h2,
+html[lang='te'] .drawer p,
+html[lang='te'] .drawer button,
+html[lang='te'] footer,
+html[lang='te'] footer p,
+html[lang='te'] footer a,
+html[lang='te'] .bottom-nav,
+html[lang='te'] .bottom-nav button {
+  font-family:'Noto Sans Telugu','Nirmala UI','Noto Sans',sans-serif !important;
+}
+
+/* Native Telugu reads best without the tight Latin tracking used elsewhere. */
+html[lang='te'] .section-head h2,
+html[lang='te'] .card h3,
+html[lang='te'] .detail h2,
+html[lang='te'] .drawer h2,
+html[lang='te'] .chips button,
+html[lang='te'] .bottom-nav button,
+html[lang='te'] .lang-switch,
+html[lang='te'] .hero-search input {
+  letter-spacing:0 !important;
+}
+
+html[lang='te'] .card h3,
+html[lang='te'] .detail h2,
+html[lang='te'] .section-head h2 {
+  font-weight:700;
+  line-height:1.28;
+}
+
+html[lang='te'] .card p,
+html[lang='te'] .detail p,
+html[lang='te'] .hero p,
+html[lang='te'] .hero-search input,
+html[lang='te'] .bottom-nav button {
+  line-height:1.55;
+}
+
+/* The CSS-only Chocodew brand remains Latin/script-logo styled. */
+html[lang='te'] .brand-logo::before,
+html[lang='te'] .hero-wordmark::before,
+html[lang='te'] .footer-brand::before {
+  font-family:'Lobster','Brush Script MT','Segoe Script',cursive !important;
+  letter-spacing:.2px !important;
+}
+
+html[lang='te'] .brand-logo::after,
+html[lang='te'] .hero-wordmark::after,
+html[lang='te'] .footer-brand::after {
+  font-family:'Quicksand','DM Sans',sans-serif !important;
+  letter-spacing:.2px !important;
+}
+
+@media(max-width:600px){
+  html[lang='te'] .card h3 { line-height:1.34; }
+  html[lang='te'] .section-head h2 { line-height:1.32; }
+  html[lang='te'] .bottom-nav button { font-size:11px; }
+}
