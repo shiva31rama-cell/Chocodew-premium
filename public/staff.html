@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#24130d" />
+  <title>Chocodew · Staff Orders</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{font-family:'DM Sans',sans-serif;color:#24130d;background:#f5eee8}*{box-sizing:border-box}body{margin:0}.shell{max-width:1180px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;gap:18px;align-items:end;margin-bottom:22px}.eyebrow{font-size:10px;letter-spacing:2px;color:#a86737;font-weight:800}.top h1{font:700 36px/1.05 'Playfair Display',serif;margin:6px 0}.top p{margin:0;color:#76685f;font-size:13px}.clock{padding:10px 13px;background:#fffdf9;border:1px solid #e4d8cf;border-radius:12px;font-size:12px;color:#6b574b}.grid{display:grid;grid-template-columns:340px 1fr;gap:18px}.panel,.card{background:#fffdf9;border:1px solid #e4d8cf;border-radius:18px;box-shadow:0 12px 35px #3b1b0d0b}.panel{padding:18px}.panel h2{font:700 22px 'Playfair Display';margin:0 0 8px}.panel p{font-size:11px;color:#76685f;line-height:1.5}.panel textarea{width:100%;min-height:260px;resize:vertical;border:1px solid #ddd0c5;border-radius:12px;padding:12px;font:12px/1.5 monospace;outline:none}.panel textarea:focus{border-color:#9b5d2c}.btn{border:0;border-radius:11px;padding:11px 14px;font-weight:800;cursor:pointer}.primary{background:#24130d;color:white}.secondary{background:#f0e5db;color:#6b391c}.row{display:flex;gap:8px;margin-top:10px}.row .btn{flex:1}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.filter{border:1px solid #dfd2c8;background:#fffdf9;color:#6b574b;border-radius:999px;padding:8px 12px;font-size:11px;font-weight:700;cursor:pointer}.filter.active{background:#24130d;color:#fff}.orders{display:grid;gap:12px}.card{padding:16px}.card-head{display:flex;justify-content:space-between;gap:10px}.id{font-weight:800;letter-spacing:.7px}.meta{font-size:10px;color:#8b7b70;margin-top:4px}.status{font-size:10px;font-weight:800;padding:6px 9px;border-radius:999px;background:#f0e5db;color:#8a542d;height:max-content}.items{border-top:1px solid #eee5dd;border-bottom:1px solid #eee5dd;margin:13px 0;padding:9px 0;display:grid;gap:7px}.item{display:flex;justify-content:space-between;gap:12px;font-size:11px}.item span{color:#76685f}.total{display:flex;justify-content:space-between;font-weight:800;font-size:13px}.actions{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}.actions button{border:0;border-radius:9px;padding:9px 11px;font-size:10px;font-weight:800;cursor:pointer;background:#f0e5db;color:#6b391c}.actions button.next{background:#24130d;color:#fff}.empty{padding:35px;text-align:center;color:#8b7b70;font-size:12px;border:1px dashed #d8c9bd;border-radius:16px}.note{margin-top:13px;font-size:10px;color:#978980;line-height:1.5}@media(max-width:800px){.shell{padding:16px}.top{align-items:start;flex-direction:column}.top h1{font-size:30px}.grid{grid-template-columns:1fr}.panel textarea{min-height:190px}.clock{width:100%}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="top"><div><div class="eyebrow">CHOCODEW · STAFF</div><h1>Order desk</h1><p>Paste a WhatsApp-ready order below, then manage its kitchen status.</p></div><div class="clock" id="clock"></div></header>
+    <section class="grid">
+      <aside class="panel">
+        <h2>New order</h2>
+        <p>On the customer device, use <b>Copy order</b> in checkout. Paste that message here.</p>
+        <textarea id="input" placeholder="Paste the complete Chocodew order message here..."></textarea>
+        <div class="row"><button class="btn primary" id="add">Add order</button><button class="btn secondary" id="clearInput">Clear</button></div>
+        <div class="note">This first staff version stores orders only in this browser. It is a local workflow, not a shared real-time database.</div>
+      </aside>
+      <section>
+        <div class="toolbar"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="New">New</button><button class="filter" data-filter="Accepted">Accepted</button><button class="filter" data-filter="Preparing">Preparing</button><button class="filter" data-filter="Ready">Ready</button></div>
+        <div class="orders" id="orders"></div>
+      </section>
+    </section>
+  </main>
+  <script src="/staff.js"></script>
+</body>
+</html>
