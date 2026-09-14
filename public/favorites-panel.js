@@ -1,12 +1,7 @@
 (() => {
   const qs = (s, root = document) => root.querySelector(s);
   const qsa = (s, root = document) => [...root.querySelectorAll(s)];
-
-  function readFavouriteIds() {
-    try { return JSON.parse(localStorage.getItem('chocodew-favourites') || '[]'); } catch { return []; }
-  }
-
-  function lang() { return document.documentElement.lang === 'te' ? 'te' : 'en'; }
+  const lang = () => document.documentElement.lang === 'te' ? 'te' : 'en';
 
   function labels() {
     return lang() === 'te'
@@ -14,9 +9,7 @@
       : { title:'My Favourites', eyebrow:'Your saved picks', empty:'No favourites yet', emptyCopy:'Tap the heart on any dish and your favourites will appear here.', explore:'Explore the menu', picks:'Popular picks for you', add:'Add to order', close:'Close' };
   }
 
-  function getCards() {
-    return qsa('.menu-section .card');
-  }
+  function getCards() { return qsa('.menu-section .card'); }
 
   function makeItem(card, original, l) {
     const clone = card.cloneNode(true);
@@ -57,16 +50,12 @@
 
   function render(panel) {
     const l = labels();
-    const ids = readFavouriteIds();
     const all = getCards();
-    const favourites = all.filter(card => {
-      const button = qs('.like', card);
-      return button?.classList.contains('liked') || ids.some(id => button?.getAttribute('aria-label')?.includes(id));
-    });
+    const favourites = all.filter(card => qs('.like', card)?.classList.contains('liked'));
     const selected = favourites.length ? favourites : all.slice(0, 3);
 
     panel.innerHTML = `
-      <div class="favourites-backdrop" data-close="true"></div>
+      <div class="favourites-backdrop"></div>
       <div class="favourites-sheet">
         <header class="favourites-head">
           <div><span>${l.eyebrow}</span><h2>${l.title}</h2></div>
@@ -85,6 +74,5 @@
   }
 
   window.addEventListener('chocodew:open-favourites', openPanel);
-  window.addEventListener('storage', event => { if (event.key === 'chocodew-favourites' && qs('.favourites-panel.open')) render(qs('.favourites-panel')); });
   window.addEventListener('pageshow', () => { if (qs('.favourites-panel.open')) render(qs('.favourites-panel')); });
 })();
