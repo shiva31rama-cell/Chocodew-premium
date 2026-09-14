@@ -29,9 +29,12 @@
 .card .add:hover{filter:brightness(1.08);transform:translateY(-1px)}
 .sticky-nav{background:rgba(255,250,243,.94)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 
+/* Keep personal/service numbers out of the visual UI; the service action remains callable. */
 .support-button strong{display:none!important}
 .support-button{position:relative;overflow:hidden}
 .support-button:after{content:'Available for table & service help';display:block;margin-top:3px;color:#9b7a68;font-size:10px}
+.footer-grid > div:nth-child(2) > a[href^="tel:"]{display:none!important}
+.footer-grid > div:nth-child(2) .footer-label:after{content:'Customer service';margin-left:7px;color:#b9652f;font-size:10px;font-weight:800;letter-spacing:.4px}
 
 @media(max-width:600px){
   .favourites-sheet{width:100%;max-height:91vh;border-radius:27px 27px 0 0;padding-left:14px;padding-right:14px}
