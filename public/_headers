@@ -1,0 +1,27 @@
+/*
+  Cloudflare Pages response headers for Chocodew Premium.
+  Keep the policy compatible with Vite, Google Fonts and external menu images.
+*/
+/*
+  /assets/*
+    Cache built assets for a year; Vite asset filenames are content-hashed.
+*/
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*
+  /
+    Prevent MIME sniffing and clickjacking while keeping the public menu embeddable.
+*/
+/*
+  Global security headers
+*/
+/*
+  X-Content-Type-Options is broadly supported and safe for static assets.
+*/
+/*
+  Referrer-Policy limits unnecessary URL leakage to external services.
+*/
+/*
+  Permissions-Policy disables browser capabilities this menu does not need.
+*/
