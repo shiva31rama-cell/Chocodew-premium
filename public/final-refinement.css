@@ -1,0 +1,116 @@
+/* Chocodew Premium — final reference-match refinement layer */
+
+/* Mobile home should feel like the supplied premium app reference. */
+@media (max-width: 760px){
+  .hero{
+    min-height:610px;
+    padding:16px 16px 28px;
+    background:
+      linear-gradient(180deg,rgba(20,7,3,.18) 0%,rgba(20,7,3,.48) 58%,#241009 100%),
+      radial-gradient(circle at 78% 20%,rgba(146,73,34,.58),transparent 34%),
+      linear-gradient(145deg,#170604,#3a1408 60%,#1c0804);
+  }
+
+  .hero:after{
+    content:'';
+    position:absolute;
+    right:-18px;
+    bottom:-8px;
+    width:280px;
+    height:210px;
+    background:
+      linear-gradient(180deg,transparent 5%,rgba(26,8,3,.15) 100%),
+      url('https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=900&q=85') center/cover no-repeat;
+    border-radius:42% 0 0 0;
+    opacity:.62;
+    filter:saturate(.9) contrast(1.04);
+    box-shadow:-24px -12px 55px rgba(0,0,0,.18);
+    pointer-events:none;
+  }
+
+  .hero nav{align-items:flex-start}
+  .nav-actions{gap:6px}
+  .cart-pill span{display:none}
+  .cart-pill{padding:10px 11px}
+
+  .hero-copy{
+    margin:56px 0 25px;
+    text-align:left;
+    max-width:100%;
+  }
+  .hero-copy .overline{font-size:9px;letter-spacing:2.2px}
+  .hero-wordmark{margin-left:0!important;margin-right:0!important}
+  .hero-copy>p{margin:0;max-width:310px;font-size:12px;line-height:1.6}
+  .hero-search{position:relative;z-index:3;width:100%;padding:7px 10px 7px 14px;border-radius:17px}
+  .hero-search input{font-size:13px}
+  .hero-search kbd{display:none}
+
+  .sticky-nav{top:0}
+  .chips{padding:9px 14px}
+  .chips button{padding:8px 13px;font-size:10px}
+
+  main{padding-bottom:10px}
+  .menu-section{padding:40px 14px 8px}
+  .section-head{min-height:70px;margin-bottom:20px}
+  .section-head h2{font-size:29px;letter-spacing:-.8px}
+  .section-head img{width:66px;height:66px;border-width:3px}
+
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card{border-radius:17px;padding:6px}
+  .card-image{height:128px;border-radius:12px}
+  .card-info{padding:10px 4px 7px;gap:6px}
+  .card-info h3{font-size:12px}
+  .card-info p{display:none}
+  .card-wait{font-size:8px;margin-top:6px}
+  .price{font-size:12px}
+  .add{padding:9px 6px;font-size:9px;border-radius:10px}
+  .like{width:31px;height:31px;right:6px;top:6px}
+
+  .featured{grid-column:span 2}
+  .featured .card-image{height:190px}
+  .featured .card-info h3{font-size:15px}
+
+  .mobile-bottom-nav{
+    left:8px;
+    right:8px;
+    bottom:calc(7px + env(safe-area-inset-bottom));
+    height:68px;
+    padding:6px 4px 3px;
+    border-radius:23px;
+  }
+  .mobile-bottom-nav button{height:56px;font-size:8px}
+  .mobile-bottom-nav .nav-order{
+    margin-top:-16px;
+    height:61px;
+    border-radius:50%;
+    width:58px;
+    justify-self:center;
+    background:linear-gradient(145deg,#7b3516,#351307);
+    color:#fff3df;
+    border:2px solid rgba(235,184,113,.35);
+    box-shadow:0 10px 25px rgba(24,7,2,.4),0 2px 0 rgba(255,255,255,.08) inset;
+  }
+  .mobile-bottom-nav .nav-order.active{background:linear-gradient(145deg,#8c3f1b,#42170a)}
+  .mobile-bottom-nav .nav-order.active:before{display:none}
+  .mobile-bottom-nav .nav-order svg{width:22px;height:22px}
+  .mobile-bottom-nav .nav-order-badge{top:0;right:1px}
+  .mobile-order-bar{left:12px!important;right:12px!important;bottom:84px!important;border-radius:17px!important}
+  .top{bottom:88px!important}
+
+  .detail{border-radius:24px;max-height:calc(100dvh - 22px);}
+  .cart-overlay .drawer{border-radius:26px 26px 0 0}
+
+  footer{margin-top:58px;padding:48px 18px calc(110px + env(safe-area-inset-bottom))}
+  .footer-grid{grid-template-columns:1fr;gap:22px;margin-top:28px}
+  .support-button{width:100%}
+}
+
+@media (min-width: 761px){
+  .hero{min-height:560px}
+  .hero-search{max-width:700px}
+  .grid{gap:17px}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .hero:after{filter:none}
+}
