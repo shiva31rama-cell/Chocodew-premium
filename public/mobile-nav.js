@@ -39,9 +39,10 @@
     const langObserver = new MutationObserver(updateNavText);
     langObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
-    const cartObserver = new MutationObserver(updateBadge);
-    const cartButton = document.querySelector('.cart-pill');
-    if (cartButton) cartObserver.observe(cartButton, { childList: true, subtree: true, characterData: true });
+    // React may create/replace the cart button after this script executes.
+    // Observe the body so the bottom badge always follows the live cart count.
+    const bodyObserver = new MutationObserver(updateBadge);
+    bodyObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
 
     updateNavText();
     updateBadge();
