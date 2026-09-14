@@ -11,7 +11,6 @@
     en: { home: 'Home', menu: 'Menu', order: 'My Order', favourites: 'Favourites', more: 'More' },
     te: { home: 'హోమ్', menu: 'మెనూ', order: 'నా ఆర్డర్', favourites: 'ఇష్టాలు', more: 'మరిన్ని' }
   };
-
   const ACTIONS = ['home', 'menu', 'order', 'favourites', 'more'];
 
   function createNav() {
@@ -33,11 +32,7 @@
       if (action === 'menu') document.querySelector('main')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       if (action === 'more') document.querySelector('footer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       if (action === 'order') document.querySelector('.cart-pill')?.click();
-      if (action === 'favourites') {
-        const favourite = document.querySelector('.like.liked');
-        if (favourite) favourite.closest('.card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        else document.querySelector('.menu-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      if (action === 'favourites') window.dispatchEvent(new CustomEvent('chocodew:open-favourites'));
       setActive(action);
     });
 
@@ -77,7 +72,7 @@
     document.querySelectorAll('.mobile-bottom-nav [data-nav]').forEach(button => {
       const active = button.dataset.nav === action;
       button.classList.toggle('active', active);
-      button.setAttribute('aria-current', active ? 'page' : 'false');
+      if (active) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
     });
   }
 
@@ -88,10 +83,7 @@
       const visible = entries.filter(entry => entry.isIntersecting).sort((a,b) => b.intersectionRatio - a.intersectionRatio)[0];
       if (visible) setActive('menu');
       const footer = document.querySelector('footer');
-      if (footer) {
-        const rect = footer.getBoundingClientRect();
-        if (rect.top < window.innerHeight * .55) setActive('more');
-      }
+      if (footer && footer.getBoundingClientRect().top < window.innerHeight * .55) setActive('more');
     }, { rootMargin: '-20% 0px -55% 0px', threshold: [0, .2, .5] });
     sections.forEach(section => observer.observe(section));
   }
