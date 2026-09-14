@@ -12,18 +12,17 @@
     te: { home: 'హోమ్', menu: 'మెనూ', order: 'నా ఆర్డర్', favourites: 'ఇష్టాలు', more: 'మరిన్ని' }
   };
 
+  const ACTIONS = ['home', 'menu', 'order', 'favourites', 'more'];
+
   function createNav() {
     if (document.querySelector('.mobile-bottom-nav')) return;
     const nav = document.createElement('nav');
     nav.className = 'mobile-bottom-nav';
     nav.setAttribute('aria-label', 'Mobile navigation');
-    nav.innerHTML = `
-      <button type="button" data-nav="home">${ICONS.home}<span></span></button>
-      <button type="button" data-nav="menu">${ICONS.menu}<span></span></button>
-      <button type="button" data-nav="order" class="nav-order">${ICONS.order}<b class="nav-order-badge" hidden>0</b><span></span></button>
-      <button type="button" data-nav="favourites">${ICONS.heart}<span></span></button>
-      <button type="button" data-nav="more">${ICONS.more}<span></span></button>
-    `;
+    nav.innerHTML = ACTIONS.map(action => {
+      const icon = action === 'home' ? ICONS.home : action === 'menu' ? ICONS.menu : action === 'order' ? ICONS.order : action === 'favourites' ? ICONS.heart : ICONS.more;
+      return `<button type="button" data-nav="${action}" class="${action === 'order' ? 'nav-order' : ''}" aria-label=""><span class="nav-icon">${icon}</span>${action === 'order' ? '<b class="nav-order-badge" hidden>0</b>' : ''}<span class="nav-label"></span></button>`;
+    }).join('');
     document.body.appendChild(nav);
 
     nav.addEventListener('click', event => {
@@ -39,37 +38,62 @@
         if (favourite) favourite.closest('.card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         else document.querySelector('.menu-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
-      updateActive(action);
+      setActive(action);
     });
 
-    const observer = new MutationObserver(() => updateNavText());
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-    observer.observe(document.body, { childList: true, subtree: true });
+    const langObserver = new MutationObserver(updateNavText);
+    langObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+    const cartObserver = new MutationObserver(updateBadge);
+    const cartButton = document.querySelector('.cart-pill');
+    if (cartButton) cartObserver.observe(cartButton, { childList: true, subtree: true, characterData: true });
+
     updateNavText();
     updateBadge();
-    setInterval(updateBadge, 500);
+    setActive('home');
+    setupSectionObserver();
   }
 
   function updateNavText() {
     const lang = document.documentElement.lang === 'te' ? 'te' : 'en';
     document.querySelectorAll('.mobile-bottom-nav [data-nav]').forEach(button => {
       const key = button.dataset.nav;
-      const span = button.querySelector('span');
-      if (span) span.textContent = LABELS[lang][key];
+      const label = button.querySelector('.nav-label');
+      if (label) label.textContent = LABELS[lang][key];
+      button.setAttribute('aria-label', LABELS[lang][key]);
     });
   }
 
   function updateBadge() {
     const badge = document.querySelector('.nav-order-badge');
     const cartButton = document.querySelector('.cart-pill');
-    if (!badge || !cartButton) return;
-    const count = cartButton.querySelector('b')?.textContent?.trim() || '0';
+    if (!badge) return;
+    const count = cartButton?.querySelector('b')?.textContent?.trim() || '0';
     badge.textContent = count;
     badge.hidden = count === '0';
   }
 
-  function updateActive(action) {
-    document.querySelectorAll('.mobile-bottom-nav [data-nav]').forEach(button => button.classList.toggle('active', button.dataset.nav === action));
+  function setActive(action) {
+    document.querySelectorAll('.mobile-bottom-nav [data-nav]').forEach(button => {
+      const active = button.dataset.nav === action;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-current', active ? 'page' : 'false');
+    });
+  }
+
+  function setupSectionObserver() {
+    const sections = [...document.querySelectorAll('.menu-section')];
+    if (!sections.length || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      const visible = entries.filter(entry => entry.isIntersecting).sort((a,b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (visible) setActive('menu');
+      const footer = document.querySelector('footer');
+      if (footer) {
+        const rect = footer.getBoundingClientRect();
+        if (rect.top < window.innerHeight * .55) setActive('more');
+      }
+    }, { rootMargin: '-20% 0px -55% 0px', threshold: [0, .2, .5] });
+    sections.forEach(section => observer.observe(section));
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', createNav);
