@@ -11,9 +11,10 @@ Premium, mobile-first digital menu for **Chocodew — The Bakeshop**.
 - Search with keyboard shortcut (Ctrl/Cmd + K)
 - Search works with English names and their Telugu phonetic forms
 - Sticky category navigation
-- Dish detail modal
-- Favourites
-- On-device bag/cart with quantity controls
+- Dish detail modal with size/option price selection
+- Favourites stored locally on the device
+- Expected preparation-time ranges shown on dishes
+- **Browsing-only experience — no cart, checkout, or online ordering**
 - Responsive layouts for phone, tablet and desktop
 - Static Vite + React architecture suitable for Cloudflare Pages
 
