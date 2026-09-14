@@ -4,8 +4,12 @@ Premium, mobile-first digital menu for **Chocodew — The Bakeshop**.
 
 ## Included
 - Responsive premium chocolate/caramel visual system
-- Menu categories transcribed from the supplied menu artwork
+- Menu categories and dish names transcribed from the supplied menu artwork
+- **English ↔ తెలుగు language switcher**
+- Telugu mode uses phonetic script/transliteration for the existing English dish names (not translations)
+- Telugu-friendly typography with Noto Sans Telugu
 - Search with keyboard shortcut (Ctrl/Cmd + K)
+- Search works with English names and their Telugu phonetic forms
 - Sticky category navigation
 - Dish detail modal
 - Favourites
