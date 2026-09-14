@@ -1,26 +1,13 @@
 (() => {
   const CATEGORY_ICONS = {
-    appetizers: '🍟',
-    salads: '🥗',
-    omlet: '🍳',
-    maggi: '🍜',
-    'fried-chicken': '🍗',
-    'white-pasta': '🍝',
-    'red-pasta': '🍝',
-    burger: '🍔',
-    sandwich: '🥪',
-    subs: '🥖',
-    wraps: '🌯',
-    pizza: '🍕',
-    'fruit-juices': '🍹',
-    'ice-creams': '🍨',
-    desserts: '🍰',
-    mocktails: '🥤',
-    beverages: '☕',
-    'stone-base': '🍫'
+    appetizers: '🍟', salads: '🥗', omlet: '🍳', maggi: '🍜',
+    'fried-chicken': '🍗', 'white-pasta': '🍝', 'red-pasta': '🍝', burger: '🍔',
+    sandwich: '🥪', subs: '🥖', wraps: '🌯', pizza: '🍕', 'fruit-juices': '🍹',
+    'ice-creams': '🍨', desserts: '🍰', mocktails: '🥤', beverages: '☕', 'stone-base': '🍫'
   };
 
-  const normalize = value => String(value || '').toLowerCase().trim();
+  const normalize = value => String(value || '').toLowerCase().trim().replace(/\s+/g, ' ');
+  const escapeHtml = value => String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
 
   function getItems() {
     return [...document.querySelectorAll('.menu-section')].flatMap(section => {
@@ -33,6 +20,17 @@
         return { card, name, price, image, categoryId, categoryName };
       }).filter(item => item.name);
     });
+  }
+
+  function rank(item, q) {
+    const name = normalize(item.name);
+    const category = normalize(item.categoryName);
+    if (name === q) return 100;
+    if (name.startsWith(q)) return 90;
+    if (name.includes(q)) return 75;
+    if (category === q) return 65;
+    if (category.includes(q)) return 55;
+    return 0;
   }
 
   function install() {
@@ -55,8 +53,11 @@
         return;
       }
 
-      const items = getItems();
-      const matches = items.filter(item => normalize(item.name).includes(q) || normalize(item.categoryName).includes(q)).slice(0, 8);
+      const matches = getItems()
+        .map(item => ({ ...item, score: rank(item, q) }))
+        .filter(item => item.score > 0)
+        .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name))
+        .slice(0, 8);
 
       panel.innerHTML = '';
       if (!matches.length) {
@@ -71,17 +72,21 @@
         button.className = 'search-suggestion';
         button.setAttribute('role', 'option');
         button.innerHTML = `
-          <span class="suggestion-icon">${CATEGORY_ICONS[item.categoryId] || '🍽️'}</span>
-          <span class="suggestion-photo">${item.image ? `<img src="${item.image}" alt="" loading="lazy">` : ''}</span>
-          <span class="suggestion-copy"><strong>${item.name}</strong><small>${item.categoryName}</small></span>
-          <span class="suggestion-price">${item.price}</span>
-          <span class="suggestion-arrow">›</span>
+          <span class="suggestion-icon" aria-hidden="true">${CATEGORY_ICONS[item.categoryId] || '🍽️'}</span>
+          <span class="suggestion-photo">${item.image ? `<img src="${escapeHtml(item.image)}" alt="" loading="lazy">` : ''}</span>
+          <span class="suggestion-copy"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.categoryName)}</small></span>
+          <span class="suggestion-price">${escapeHtml(item.price)}</span>
+          <span class="suggestion-arrow" aria-hidden="true">›</span>
         `;
         button.addEventListener('click', () => {
-          panel.classList.remove('visible');
           input.value = item.name;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          panel.classList.remove('visible');
           item.card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          setTimeout(() => item.card.querySelector('.card-image, .card-info')?.dispatchEvent(new MouseEvent('click', { bubbles: true })), 250);
+          setTimeout(() => {
+            const clickable = item.card.querySelector('.card-image, .card-info');
+            clickable?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+          }, 300);
         });
         panel.appendChild(button);
       });
@@ -90,11 +95,11 @@
 
     input.addEventListener('input', render);
     input.addEventListener('focus', () => { if (input.value.trim()) render(); });
-    document.addEventListener('click', event => {
-      if (!search.contains(event.target)) panel.classList.remove('visible');
-    });
     input.addEventListener('keydown', event => {
       if (event.key === 'Escape') panel.classList.remove('visible');
+    });
+    document.addEventListener('click', event => {
+      if (!search.contains(event.target)) panel.classList.remove('visible');
     });
     return true;
   }
