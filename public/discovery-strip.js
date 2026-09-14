@@ -1,0 +1,52 @@
+(() => {
+  const q = (s, root = document) => root.querySelector(s);
+  const qa = (s, root = document) => [...root.querySelectorAll(s)];
+
+  function build() {
+    const main = q('main');
+    const sticky = q('.sticky-nav');
+    const cards = qa('.menu-section .card');
+    if (!main || !sticky || cards.length < 4) return false;
+
+    let strip = q('.chef-picks');
+    if (!strip) {
+      strip = document.createElement('section');
+      strip.className = 'chef-picks';
+      sticky.insertAdjacentElement('afterend', strip);
+    }
+
+    const lang = document.documentElement.lang === 'te' ? 'te' : 'en';
+    const title = lang === 'te' ? 'ఈరోజు మా ఎంపికలు' : "Chef's Picks";
+    const copy = lang === 'te' ? 'మొదట వీటిని ప్రయత్నించండి' : 'Start with something special';
+    const view = lang === 'te' ? 'డిష్ చూడండి' : 'View dish';
+
+    strip.innerHTML = `<div class="chef-picks-head"><div><span>CHOCODEW SELECT</span><h2>${title}</h2><p>${copy}</p></div><span class="chef-picks-spark">✦</span></div><div class="chef-picks-track"></div>`;
+    const track = q('.chef-picks-track', strip);
+
+    cards.slice(0, 6).forEach((card) => {
+      const image = q('.card-image img', card);
+      const name = q('.card-copy h3', card);
+      const price = q('.price strong', card);
+      if (!image || !name || !price) return;
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'chef-pick';
+      item.innerHTML = `<img src="${image.src}" alt="" loading="lazy"><span class="chef-pick-copy"><strong>${name.textContent}</strong><small>${price.textContent}</small><em>${view} →</em></span>`;
+      item.addEventListener('click', () => {
+        card.scrollIntoView({ behavior:'smooth', block:'center' });
+        setTimeout(() => card.focus({ preventScroll:true }), 350);
+      });
+      track.appendChild(item);
+    });
+    return true;
+  }
+
+  let tries = 0;
+  const wait = () => { if (!build() && tries++ < 40) setTimeout(wait, 120); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wait); else wait();
+  new MutationObserver(() => {
+    const strip = q('.chef-picks');
+    if (strip && strip.dataset.refreshing === '1') return;
+    if (strip) { strip.dataset.refreshing = '1'; setTimeout(() => { build(); delete strip.dataset.refreshing; }, 40); }
+  }).observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
+})();
