@@ -1,0 +1,40 @@
+/* Final UX refinement pass — additive, mobile-first and non-destructive */
+:focus-visible{outline:3px solid rgba(185,105,50,.48);outline-offset:3px}
+button,a,input,textarea{touch-action:manipulation}
+html{scroll-padding-top:78px}
+@media (max-width:900px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .featured{grid-column:span 2}
+  .menu-section{padding-top:48px}
+}
+@media (max-width:680px){
+  .hero{padding-bottom:42px}
+  .hero-copy{margin-top:38px}
+  .hero-copy>p{font-size:13px}
+  .hero-search{border-radius:15px}
+  .hero-search kbd{display:none}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .featured{grid-column:span 2}
+  .card{border-radius:16px}
+  .card-image{height:145px;border-radius:11px}
+  .featured .card-image{height:205px}
+  .card-info{padding:11px 4px 8px}
+  .card-info h3{font-size:13px}
+  .section-head h2{font-size:31px}
+  .section-head img{width:72px;height:72px}
+}
+@media (max-width:420px){
+  .grid{gap:8px}
+  .card{padding:6px}
+  .card-image{height:128px}
+  .featured .card-image{height:180px}
+  .like{width:32px;height:32px;right:6px;top:6px}
+  .price{font-size:12px}
+  .add{padding:9px 7px;font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+@media (pointer:coarse){
+  .chips button,.add,.like,.lang-switch,.cart-pill{min-height:42px}
+}
