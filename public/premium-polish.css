@@ -1,0 +1,42 @@
+/* Chocodew Premium — final visual polish layer */
+:root{
+  --premium-shadow:0 20px 55px rgba(45,20,10,.12);
+  --premium-shadow-soft:0 10px 30px rgba(45,20,10,.08);
+}
+.menu-section{scroll-margin-top:76px}
+.menu-section + .menu-section{border-top:1px solid rgba(122,83,57,.08)}
+.section-head{min-height:96px}
+.section-head:after{content:'';position:absolute;left:0;bottom:-10px;width:42px;height:2px;background:linear-gradient(90deg,var(--caramel),var(--gold));border-radius:99px}
+.card{box-shadow:0 1px 0 rgba(255,255,255,.7) inset;will-change:transform}
+.card:focus-within{outline:2px solid rgba(201,130,66,.38);outline-offset:3px}
+.card-image:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 52%,rgba(25,10,4,.22));pointer-events:none}
+.like{box-shadow:0 5px 16px rgba(30,12,5,.12);backdrop-filter:blur(8px);transition:transform .18s ease,background .18s ease}
+.like:hover{transform:scale(1.08)}
+.hero-search{border:1px solid rgba(255,255,255,.2);transition:transform .2s ease,box-shadow .2s ease}
+.hero-search:focus-within{transform:translateY(-2px);box-shadow:0 22px 60px rgba(0,0,0,.34)}
+.hero-search input::placeholder{color:#9b8a7e}
+.sticky-nav{box-shadow:0 8px 25px rgba(45,20,10,.04)}
+.chips button{transition:.18s ease;box-shadow:0 1px 0 rgba(255,255,255,.9) inset}
+.chips button:hover{transform:translateY(-1px);border-color:#c98242;color:#8b512a}
+.chips button.active{box-shadow:0 7px 18px rgba(36,19,13,.16)}
+.overlay{animation:premium-fade .18s ease-out}
+.detail{animation:premium-rise .22s cubic-bezier(.2,.8,.2,1);border:1px solid rgba(122,83,57,.14)}
+.detail-copy{position:relative}
+.detail-copy:before{content:'CHOCODEW';position:absolute;right:28px;top:18px;font:700 9px/1 'DM Sans';letter-spacing:2px;color:#c98242;opacity:.45}
+.close{transition:transform .18s ease,background .18s ease}
+.close:hover{transform:rotate(6deg) scale(1.04);background:#fff}
+.variant-options button{transition:.18s ease}
+.variant-options button:hover{transform:translateY(-1px);box-shadow:var(--premium-shadow-soft)}
+footer{position:relative;overflow:hidden}
+footer:after{content:'C';position:absolute;right:5%;bottom:-55px;font:700 190px/1 'Playfair Display';color:#c98242;opacity:.055;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@keyframes premium-fade{from{opacity:0}to{opacity:1}}
+@keyframes premium-rise{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+@media(max-width:600px){
+  .menu-section{scroll-margin-top:70px;padding-left:16px;padding-right:16px}
+  .section-head{min-height:76px}
+  .section-head:after{bottom:-8px}
+  .detail-copy:before{right:20px;top:13px}
+  .card:hover{transform:none;box-shadow:none}
+  .card-image:after{background:linear-gradient(180deg,rgba(0,0,0,0) 48%,rgba(25,10,4,.18))}
+}
