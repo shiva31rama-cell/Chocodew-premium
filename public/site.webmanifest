@@ -1,0 +1,19 @@
+{
+  "name": "Chocodew · The Bakeshop",
+  "short_name": "Chocodew",
+  "description": "Premium digital menu for Chocodew — The Bakeshop.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f4ef",
+  "theme_color": "#24110b",
+  "orientation": "portrait-primary",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
