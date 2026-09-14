@@ -1,21 +1,14 @@
 (() => {
-  const css = `
-    .cart-pill,.add,.checkout,.drawer,.cart-row { display:none !important; }
-    .nav-actions { gap:10px; }
-    .menu-section .card { cursor:pointer; }
-  `;
-  const style = document.createElement('style');
-  style.textContent = css;
-  document.head.appendChild(style);
-
+  const selectors = ['.cart-pill','.checkout','.drawer','.cart-row','.add','[data-order]','[data-checkout]'];
   const clean = () => {
-    document.querySelectorAll('.cart-pill,.add,.checkout,.drawer').forEach(el => el.remove());
-    document.querySelectorAll('.overlay').forEach(el => {
-      if (el.querySelector('.drawer') || el.querySelector('.cart-row')) el.remove();
+    selectors.forEach(selector => document.querySelectorAll(selector).forEach(el => el.remove()));
+    document.querySelectorAll('.overlay').forEach(overlay => {
+      if (overlay.querySelector('.drawer,.checkout,.cart-row')) overlay.remove();
     });
   };
-
-  const observer = new MutationObserver(clean);
-  observer.observe(document.body, { childList:true, subtree:true });
+  const style = document.createElement('style');
+  style.textContent = '.cart-pill,.checkout,.add,[data-order],[data-checkout]{display:none!important}.card{cursor:pointer}';
+  document.head.appendChild(style);
+  new MutationObserver(clean).observe(document.body,{childList:true,subtree:true});
   clean();
 })();
