@@ -1,0 +1,55 @@
+/* Chocodew premium reference recreation layer */
+:root{--ref-brown:#321408;--ref-brown-2:#4a1e0d;--ref-cream:#fbf5ee;--ref-paper:#fffdfa;--ref-gold:#d79a55;--ref-line:#eadbca}
+body{background:#f8f1e9}
+.hero{min-height:390px;padding-top:20px;padding-bottom:34px;background-image:linear-gradient(180deg,rgba(35,8,2,.34),rgba(45,13,5,.78)),url('https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1800&q=88');background-size:cover;background-position:center 38%}
+.hero:before{border-color:rgba(245,199,140,.22)}
+.hero-copy{max-width:900px;margin:42px auto 28px}
+.hero-copy .overline{color:#f0c58f}
+.hero-copy>p{color:#f8e6d6;font-size:14px}
+.hero-wordmark{filter:drop-shadow(0 7px 18px rgba(0,0,0,.35));width:min(650px,100%)}
+.hero-search{max-width:820px;border-radius:17px;padding:8px 10px 8px 18px}
+.hero-search input{font-size:14px}
+.sticky-nav{background:rgba(255,251,247,.96);border-bottom-color:#e8d8c8}
+.chips{gap:10px;padding-top:13px;padding-bottom:13px}
+.chips button{border-color:#e8d8c8;background:#fffdf9;padding:10px 15px;color:#4c372b}
+.chips button.active{background:var(--ref-brown);border-color:var(--ref-brown)}
+main{background:linear-gradient(180deg,#fbf6f0,#f6eee5)}
+.menu-section{padding-top:54px;padding-bottom:20px}
+.section-head{margin-bottom:27px;min-height:72px}
+.section-head h2{font-family:'DM Sans',sans-serif;font-size:31px;letter-spacing:-.8px;font-weight:800}
+.section-head:after{bottom:-8px;width:40px;height:3px;background:var(--ref-brown)}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{padding:8px;border-radius:18px;background:rgba(255,253,250,.98);border-color:#eadccd;box-shadow:0 8px 26px rgba(70,36,18,.055)}
+.card-image{height:205px;border-radius:13px}
+.card-info{padding:13px 7px 10px}
+.card-info h3{font-size:15px;font-weight:800}
+.card-info p{font-size:11px;color:#81736b}
+.price{font-size:14px;color:#5b2a14}
+.add{background:#54210e;color:#fff7ef;border-radius:12px;padding:11px;font-size:12px}
+.add:hover{background:#6a2c13}
+.like{width:36px;height:36px}
+.featured{grid-column:span 2}.featured .card-image{height:250px}
+footer{margin-top:70px}
+/* Make the reference's bottom navigation the visual anchor on mobile. */
+.mobile-nav{background:rgba(47,17,7,.98)!important;border-top:1px solid rgba(244,196,137,.22)!important;box-shadow:0 -12px 35px rgba(42,13,5,.24)!important}
+.mobile-nav button{color:#f4e6da!important}
+.mobile-nav .mobile-order-button{background:#5a260f!important;border:1px solid #b66d35!important;box-shadow:0 10px 25px rgba(35,10,3,.35)!important}
+@media(max-width:700px){
+  .hero{min-height:355px;padding:14px 14px 26px;background-position:center top}
+  .hero-copy{margin:28px auto 20px}
+  .hero-copy>p{font-size:11px;line-height:1.55}
+  .hero-search{border-radius:16px;padding-left:14px}
+  .chips{padding:9px 12px}
+  .chips button{padding:8px 12px;font-size:10px}
+  .menu-section{padding:42px 14px 14px}
+  .section-head h2{font-size:25px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card{border-radius:15px;padding:6px}
+  .card-image{height:128px;border-radius:10px}
+  .card-info{padding:9px 3px 7px}
+  .card-info h3{font-size:12px}
+  .card-info p{font-size:9px}
+  .price{font-size:12px}
+  .add{padding:9px;font-size:10px}
+  .featured{grid-column:span 2}.featured .card-image{height:155px}
+}
