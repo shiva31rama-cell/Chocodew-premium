@@ -1,2 +1,97 @@
-/* Final deployment guard: no blur, no clipping, stable compact-phone layout. */
-html,body,#root{max-width:100%;min-width:0;overflow-x:hidden!important}html{scroll-behavior:auto!important}*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.hero,.hero-copy,.hero-search{max-width:100%;min-width:0}.hero-search{width:min(760px,100%);margin-inline:auto}.hero-search input{width:100%;min-width:0}.menu-section{width:100%;max-width:1180px;min-width:0;margin-inline:auto}.grid{width:100%;min-width:0}.card,.card-info,.card-copy,.price{min-width:0}.card-image,.card-image img{max-width:100%}footer{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}.sticky-nav,.premium-nav-actions,.premium-dietary-row,.hero-search{display:none!important}.hero-food-carousel{display:none!important}.card:hover,.chips button:hover,.like:hover,.add:hover,.primary:hover,.top:hover{transform:none!important}.support-button{border:1px solid rgba(232,178,102,.32)!important;border-radius:18px!important;background:linear-gradient(135deg,#35160d,#24110b)!important;box-shadow:0 8px 20px rgba(36,17,11,.16)!important;min-height:52px!important;padding:10px 14px!important;display:flex!important;align-items:center!important;gap:10px!important}.support-button::before{content:'♥';width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#b85a2c;color:#fff7ed;font-size:13px;flex:none}.support-button strong{display:block!important;color:#fff7ed!important;font-size:13px!important}.support-button span{color:#e9c69d!important;font-size:11px!important}@media(max-width:700px){.hero{padding-inline:max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right))}.hero nav{width:100%;gap:6px}.nav-actions{min-width:0;max-width:48vw}.lang-switch{min-width:0}.hero-copy>p{max-width:100%;overflow-wrap:anywhere}.menu-section{padding-inline:max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right))}.menu-section .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.menu-section .featured{grid-column:1/-1}}@media(max-width:340px){.menu-section{padding-inline:8px}.menu-section .grid{gap:7px}.support-button{width:100%;max-width:100%}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Final canonical layout guard — compact, no blur, no clipping, no autonomous motion. */
+html,body,#root{max-width:100%;min-width:0;overflow-x:hidden!important}
+html{scroll-behavior:auto!important}
+*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* Remove the retired search/filter/category surfaces completely from the visual layout. */
+.sticky-nav,.premium-nav-actions,.premium-dietary-row,.hero-search,.hero-food-carousel{display:none!important}
+.discovery-strip{display:none!important}
+
+/* Small-phone header: EN / T only. */
+@media(max-width:700px){
+  .hero{padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))!important}
+  .hero nav{width:100%;gap:4px}
+  .brand-logo{flex:0 1 auto;max-width:112px}
+  .nav-actions{gap:4px;min-width:0;max-width:52vw}
+  .lang-switch{width:82px!important;min-width:82px!important;height:38px!important;padding:0 8px!important;font-size:11px!important;gap:5px!important}
+  .lang-switch span:last-of-type{font-size:0}
+  .lang-switch span:last-of-type::after{content:'T';font-size:11px}
+  .cart-pill{width:42px!important;height:38px!important;min-width:42px!important;padding:0!important}
+  .cart-pill span{display:none!important}
+  .hero-copy>p{max-width:100%;overflow-wrap:anywhere}
+}
+@media(max-width:360px){
+  .brand-logo{max-width:96px}
+  .lang-switch{width:72px!important;min-width:72px!important;padding-inline:6px!important}
+  .cart-pill{width:38px!important;min-width:38px!important}
+}
+
+/* Keep the hero compact after removing the search surface. */
+.hero-copy{max-width:760px;min-width:0}
+.hero-copy>p{max-width:700px}
+.hero-wordmark{max-width:88vw;min-width:0}
+
+/* Efficient menu grid: one featured card across the first row, then two/three columns. */
+.menu-section{width:100%;max-width:1180px;min-width:0;margin-inline:auto;padding-inline:max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right))}
+.menu-section .grid{width:100%;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.menu-section .grid .featured{grid-column:span 2}
+.card,.card-info,.card-copy,.price{min-width:0}
+.card{border-radius:15px;padding:6px}
+.card-image{height:138px!important;border-radius:11px}
+.featured .card-image{height:190px!important}
+.card-info{padding:9px 4px 7px;gap:6px}
+.card-info h3{font-size:13px;line-height:1.2}
+.card-info p{font-size:9px}
+.card-wait{font-size:8px;margin-top:5px}
+.price{font-size:12px}
+.add{padding:8px 7px;min-height:38px;border-radius:10px;font-size:10px}
+.section-head{min-width:0}
+.section-head h2{font-size:34px}
+.section-head img{width:70px;height:70px;border-width:4px}
+
+/* Larger My Order target on the persistent mobile touch bar. */
+@media(max-width:700px){
+  .menu-section .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .menu-section .grid .featured{grid-column:1/-1}
+  .card-image{height:116px!important}
+  .featured .card-image{height:160px!important}
+  .card-info h3{font-size:12px}
+  .section-head{margin-bottom:10px}
+  .section-head h2{font-size:29px!important}
+  .section-head img{width:58px!important;height:58px!important}
+  .mobile-bottom-nav{height:70px!important;min-height:70px!important}
+  .mobile-bottom-nav .order,.mobile-bottom-nav .my-order,.mobile-bottom-nav button:nth-child(3){transform:scale(1.08)!important}
+  .mobile-bottom-nav button{min-width:0}
+}
+@media(max-width:360px){
+  .menu-section{padding-inline:7px}
+  .menu-section .grid{gap:6px}
+  .card{padding:5px;border-radius:13px}
+  .card-image{height:106px!important}
+  .featured .card-image{height:145px!important}
+  .card-info{padding:8px 3px 5px}
+  .card-info h3{font-size:11px}
+  .price{font-size:11px}
+  .add{min-height:35px;font-size:9px;padding:7px 5px}
+  .mobile-bottom-nav{height:66px!important;min-height:66px!important}
+}
+
+/* Compact dish detail: never consume the whole phone screen. */
+.overlay{padding:10px!important;background:rgba(20,8,5,.78)!important}
+.detail{width:min(92vw,520px)!important;max-width:520px!important;max-height:82vh!important;grid-template-columns:1fr!important;border-radius:20px!important}
+.detail>img{width:100%!important;height:220px!important;min-height:0!important;object-fit:cover}
+.detail-copy{padding:20px 18px 18px!important;max-height:calc(82vh - 220px);overflow:auto}
+.detail-copy h2{font-size:28px!important;line-height:1.05}
+.detail-copy p{font-size:11px;line-height:1.55}
+.detail-bottom{gap:9px;margin-top:12px}
+.detail-bottom>strong{font-size:18px}
+.primary{padding:10px 12px;font-size:11px}
+.close{width:34px;height:34px;right:9px;top:9px}
+
+/* Cute compact support card. */
+.support-button{width:max-content;max-width:100%;min-height:48px!important;padding:8px 12px!important;border-radius:16px!important;gap:8px!important}
+.support-button::before{width:28px;height:28px}
+
+/* No hover enlargement, blinking, or layout-shifting transforms. */
+.card:hover,.card:hover .card-image img,.like:hover,.add:hover,.primary:hover,.close:hover,.mobile-bottom-nav button:hover{transform:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
