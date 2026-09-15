@@ -60,24 +60,50 @@ function getVariants(item: MenuItem, categoryId: string): Variant[] {
 function displayName(name: string, lang: Lang) { return lang === 'te' ? transliterate(name) : name; }
 function displayCategory(category: { id: string; name: string }, lang: Lang) { return lang === 'te' ? categoryTe[category.id] || transliterate(category.name) : category.name; }
 
-function readJsonArray<T>(key: string, fallback: T): T {
-  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) as T : fallback; } catch { return fallback; }
+function readStorage(key: string) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+
+function writeStorage(key: string, value: string) {
+  try { localStorage.setItem(key, value); } catch {}
+}
+
+function readJsonArray<T>(key: string, fallback: T[]): T[] {
+  try {
+    const raw = readStorage(key);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return Array.isArray(parsed) ? parsed as T[] : fallback;
+  } catch { return fallback; }
+}
+
+function isCartItem(value: unknown): value is CartItem {
+  if (!value || typeof value !== 'object') return false;
+  const row = value as Partial<CartItem>;
+  return Boolean(
+    typeof row.key === 'string' &&
+    typeof row.categoryId === 'string' &&
+    typeof row.categoryName === 'string' &&
+    row.item && typeof row.item.name === 'string' &&
+    row.variant && typeof row.variant.label === 'string' &&
+    Number.isFinite(row.variant.price) &&
+    typeof row.quantity === 'number' && Number.isInteger(row.quantity) && row.quantity > 0
+  );
 }
 
 function App() {
-  const [lang, setLang] = useState<Lang>(() => localStorage.getItem('chocodew-lang') === 'te' ? 'te' : 'en');
+  const [lang, setLang] = useState<Lang>(() => readStorage('chocodew-lang') === 'te' ? 'te' : 'en');
   const [query, setQuery] = useState('');
   const [active, setActive] = useState('all');
   const [selected, setSelected] = useState<SelectedDish | null>(null);
   const [variantIndex, setVariantIndex] = useState(0);
-  const [favourites, setFavourites] = useState<string[]>(() => readJsonArray('chocodew-favourites', []));
-  const [cart, setCart] = useState<CartItem[]>(() => readJsonArray('chocodew-cart', []));
+  const [favourites, setFavourites] = useState<string[]>(() => readJsonArray<unknown>('chocodew-favourites', []).filter((value): value is string => typeof value === 'string'));
+  const [cart, setCart] = useState<CartItem[]>(() => readJsonArray<unknown>('chocodew-cart', []).filter(isCartItem));
   const [cartOpen, setCartOpen] = useState(false);
   const [waiterView, setWaiterView] = useState(false);
 
-  useEffect(() => { localStorage.setItem('chocodew-lang', lang); document.documentElement.lang = lang; }, [lang]);
-  useEffect(() => { localStorage.setItem('chocodew-favourites', JSON.stringify(favourites)); }, [favourites]);
-  useEffect(() => { localStorage.setItem('chocodew-cart', JSON.stringify(cart)); }, [cart]);
+  useEffect(() => { writeStorage('chocodew-lang', lang); document.documentElement.lang = lang; }, [lang]);
+  useEffect(() => { writeStorage('chocodew-favourites', JSON.stringify(favourites)); }, [favourites]);
+  useEffect(() => { writeStorage('chocodew-cart', JSON.stringify(cart)); }, [cart]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

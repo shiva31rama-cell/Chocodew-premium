@@ -65,8 +65,9 @@
     const cartButton = document.querySelector('.cart-pill');
     if (!badge) return;
     const count = cartButton?.querySelector('b')?.textContent?.trim() || '0';
-    badge.textContent = count;
-    badge.hidden = count === '0';
+    const hidden = count === '0';
+    if (badge.textContent !== count) badge.textContent = count;
+    if (badge.hidden !== hidden) badge.hidden = hidden;
   }
 
   function setActive(action) {
