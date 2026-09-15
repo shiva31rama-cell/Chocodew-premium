@@ -2,9 +2,9 @@
 html,body,#root{max-width:100%;min-width:0;overflow-x:hidden!important}html{scroll-behavior:auto!important}*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .hero,.hero-copy,.hero-search{max-width:100%;min-width:0}.hero-search{width:min(760px,100%);margin-inline:auto}.hero-search input{width:100%;min-width:0}
 .menu-section{width:100%;max-width:1180px;min-width:0;margin-inline:auto}.grid{width:100%;min-width:0}.card,.card-info,.card-copy,.price{min-width:0}.card-image,.card-image img{max-width:100%}footer{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
-/* Old search, dietary filters and horizontal category strip are intentionally gone. */
-.sticky-nav,.premium-nav-actions,.premium-dietary-row,.hero-search{display:none!important}
-.hero-food-carousel{display:none!important}
-.card:hover,.chips button:hover,.like:hover,.add:hover,.primary:hover,.top:hover{transform:none!important}
-@media(max-width:700px){.hero{padding-inline:max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right))}.hero nav{width:100%;gap:6px}.nav-actions{min-width:0;max-width:48vw}.lang-switch{min-width:0}.hero-copy>p{max-width:100%;overflow-wrap:anywhere}}
+.sticky-nav,.premium-nav-actions,.premium-dietary-row,.hero-search{display:none!important}.hero-food-carousel{display:none!important}.card:hover,.chips button:hover,.like:hover,.add:hover,.primary:hover,.top:hover{transform:none!important}
+/* Cute compact support card; no blur or animated effects. */
+.support-button{border:1px solid rgba(232,178,102,.32)!important;border-radius:18px!important;background:linear-gradient(135deg,#35160d,#24110b)!important;box-shadow:0 8px 20px rgba(36,17,11,.16)!important;min-height:52px!important;padding:10px 14px!important;display:flex!important;align-items:center!important;gap:10px!important}.support-button::before{content:'♥';width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#b85a2c;color:#fff7ed;font-size:13px;flex:none}.support-button strong{display:block!important;color:#fff7ed!important;font-size:13px!important}.support-button span{color:#e9c69d!important;font-size:11px!important}
+@media(max-width:700px){.hero{padding-inline:max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right))}.hero nav{width:100%;gap:6px}.nav-actions{min-width:0;max-width:48vw}.lang-switch{min-width:0}.hero-copy>p{max-width:100%;overflow-wrap:anywhere}.menu-section{padding-inline:max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right))}.menu-section .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.menu-section .featured{grid-column:1/-1}}
+@media(max-width:340px){.menu-section{padding-inline:8px}.menu-section .grid{gap:7px}.support-button{width:100%;max-width:100%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
