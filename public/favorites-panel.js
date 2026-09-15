@@ -11,7 +11,7 @@
 
   function getCards() { return qsa('.menu-section .card'); }
 
-  function makeItem(card, original, l) {
+  function makeItem(card, original, l, isFavourite) {
     const clone = card.cloneNode(true);
     clone.classList.remove('featured');
     clone.removeAttribute('tabindex');
@@ -22,8 +22,8 @@
     const like = qs('.like', clone);
     if (like) like.remove();
 
-    // Dedicated X/remove control sits over the image in My Favourites.
-    if (imageWrap && original) {
+    // Only saved favourites get the remove control. Popular fallback picks do not.
+    if (imageWrap && original && isFavourite) {
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'favourite-remove';
@@ -36,8 +36,6 @@
         originalLike?.click();
         clone.remove();
         window.dispatchEvent(new CustomEvent('chocodew:favourite-changed'));
-        const panel = qs('.favourites-panel');
-        if (panel) setTimeout(() => render(panel), 0);
       });
       imageWrap.appendChild(remove);
     }
@@ -91,7 +89,7 @@
       </div>`;
 
     const grid = qs('.favourites-grid', panel);
-    selected.forEach(card => grid.appendChild(makeItem(card, favourites.includes(card) ? card : card, l)));
+    selected.forEach(card => grid.appendChild(makeItem(card, card, l, favourites.includes(card))));
     qs('.favourites-close', panel)?.addEventListener('click', closePanel);
     qs('.favourites-backdrop', panel)?.addEventListener('click', closePanel);
     qs('.favourites-explore', panel)?.addEventListener('click', () => { closePanel(); document.querySelector('main')?.scrollIntoView({ behavior:'smooth', block:'start' }); });
