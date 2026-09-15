@@ -46,13 +46,10 @@
   const wait = () => { if (!build() && tries++ < 40) setTimeout(wait, 120); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wait); else wait();
 
-  let refreshTimer = 0;
-  const scheduleBuild = () => {
-    window.clearTimeout(refreshTimer);
-    refreshTimer = window.setTimeout(() => build(), 350);
-  };
-  new MutationObserver((mutations) => {
-    const meaningful = mutations.some(m => m.type === 'attributes' || m.addedNodes.length || m.removedNodes.length);
-    if (meaningful) scheduleBuild();
-  }).observe(document.documentElement, { childList:true, subtree:true, attributes:true, attributeFilter:['lang','src','data-chocodew-image'] });
+  // React paints the cards first, then item-image-upgrade.js swaps many card images.
+  // Rebuild at a few safe points so Chef's Picks always uses the final images.
+  [700, 1500, 2600].forEach(delay => setTimeout(build, delay));
+
+  const langObserver = new MutationObserver(() => build());
+  langObserver.observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
 })();
