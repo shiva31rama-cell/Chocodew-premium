@@ -1,39 +1,33 @@
-/* Mobile final fit — kept as a single non-conflicting compact layer. */
+/* Mobile final fit — compact, non-conflicting, and tuned for narrow phones. */
 html,body,#root{width:100%;max-width:100%;min-width:0;overflow-x:hidden!important}
 body{margin:0}
 img,svg,video{max-width:100%}
 .hero-wordmark{width:min(390px,78vw)!important;max-width:78vw!important;min-width:0!important;overflow:visible!important}
 .hero-search,.premium-nav-actions,.premium-dietary-row,.sticky-nav{display:none!important}
-.menu-section .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.menu-section .featured{grid-column:span 2}
-.menu-section .card,.menu-section .card-info{min-width:0;overflow:hidden}
-.menu-section .card-info h3{overflow-wrap:anywhere}
-.menu-section .price{white-space:nowrap}
+.hero{min-height:0!important}
 @media(max-width:700px){
-  .hero{padding-inline:8px!important}
+  .hero{min-height:420px!important;padding:10px 8px 22px!important}
   .hero nav{gap:4px!important}
   .nav-actions{min-width:0;max-width:52vw}
   .lang-switch{min-width:72px!important;width:72px!important;font-size:11px!important;padding-inline:6px!important;white-space:nowrap}
   .hero-copy>p{max-width:100%;font-size:14px!important;line-height:1.45!important}
   .hero-wordmark{width:min(390px,78vw)!important;max-width:78vw!important}
-  .menu-section{padding-inline:8px!important}
-  .menu-section .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .menu-section .featured{grid-column:1/-1}
-  .menu-section .card-image{height:116px!important}
-  .menu-section .featured .card-image{height:160px!important}
-  .menu-section .card-info h3{font-size:12px!important}
-  .menu-section .add{min-height:38px!important;font-size:10px!important;padding-inline:6px!important}
-  .footer-grid{min-width:0}
-  .support-button{max-width:100%;overflow-wrap:anywhere}
+  .mobile-bottom-nav .nav-order{width:64px!important;height:66px!important;margin-top:-20px!important}
+  .mobile-bottom-nav .nav-order svg{width:24px!important;height:24px!important}
+  .mobile-bottom-nav .nav-order-badge{min-width:18px!important;height:18px!important;font-size:9px!important}
 }
 @media(max-width:360px){
+  .hero{min-height:390px!important;padding-inline:7px!important}
   .hero-wordmark{width:min(330px,74vw)!important;max-width:74vw!important}
+  .lang-switch{min-width:68px!important;width:68px!important}
   .menu-section{padding-inline:7px!important}
-  .menu-section .grid{gap:6px}
+  .menu-section .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .menu-section .featured{grid-column:1/-1}
   .menu-section .card-image{height:106px!important}
   .menu-section .featured .card-image{height:145px!important}
   .menu-section .card-info h3{font-size:11px!important}
   .menu-section .price{font-size:11px!important}
   .menu-section .add{font-size:9px!important;min-height:35px!important}
+  .mobile-bottom-nav .nav-order{width:60px!important;height:62px!important}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
