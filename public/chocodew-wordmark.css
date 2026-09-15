@@ -1,84 +1,16 @@
-@import url('https://fonts.googleapis.com/css2?family=Lobster&family=Quicksand:wght@400;500;600&display=swap');
-
-/* Owner-reference Chocodew wordmark treatment. Text remains CSS rendered. */
-.brand-logo,.hero-wordmark,.footer-brand{position:relative;overflow:visible!important}
-.brand-logo img,.hero-wordmark img,.footer-brand img{display:none!important}
-
-.brand-logo::before,.hero-wordmark::before,.footer-brand::before{
-  content:'Chocodew';
-  display:block;
-  font-family:'Lobster','Brush Script MT','Segoe Script',cursive;
-  font-weight:400;
-  font-style:normal;
-  white-space:nowrap;
-  color:#fffdf8;
-  letter-spacing:-.8px;
-  line-height:.82;
-  -webkit-text-stroke:1px #fff9f0;
-  text-shadow:
-    0 2px 0 #f3eee7,
-    0 4px 0 #8f2516,
-    0 7px 0 #5a120a,
-    0 10px 0 #320805,
-    0 13px 18px rgba(0,0,0,.58),
-    0 0 16px rgba(255,77,34,.24);
+/* Owner supplied Chocodew logo: use the actual supplied artwork instead of approximating its custom lettering. */
+.brand-logo,.hero-wordmark,.footer-brand{position:relative;overflow:visible!important;display:block!important}
+.brand-logo::before,.brand-logo::after,.hero-wordmark::before,.hero-wordmark::after,.footer-brand::before,.footer-brand::after{display:none!important;content:none!important}
+.brand-logo img,.hero-wordmark img,.footer-brand img{display:block!important;width:100%!important;height:auto!important;object-fit:contain!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.brand-logo{width:148px!important;min-width:0!important;height:auto!important}
+.hero-wordmark{width:min(620px,88vw)!important;height:auto!important;margin:12px auto 20px!important}
+.footer-brand{width:min(300px,100%)!important}
+@media(max-width:700px){
+  .brand-logo{width:112px!important}
+  .hero-wordmark{width:min(390px,78vw)!important;margin:8px auto 14px!important}
+  .footer-brand{width:min(230px,78vw)!important}
 }
-
-.brand-logo::after,.hero-wordmark::after,.footer-brand::after{
-  content:'the bakeshop';
-  display:block;
-  font-family:'Quicksand','DM Sans',sans-serif;
-  font-weight:500;
-  color:#fffaf4;
-  text-transform:lowercase;
-  letter-spacing:.2px;
-  line-height:1;
-}
-
-.brand-logo{
-  width:auto!important;
-  height:auto!important;
-  min-width:190px;
-  border-radius:0!important;
-  box-shadow:none!important;
-  color:#fffaf3;
-  text-decoration:none;
-}
-.brand-logo::before{font-size:39px}
-.brand-logo::after{font-size:10px;margin:7px 0 0 57px}
-
-.hero-wordmark{
-  width:min(680px,100%)!important;
-  margin:15px auto 24px!important;
-  border-radius:0!important;
-  box-shadow:none!important;
-  aspect-ratio:auto!important;
-}
-.hero-wordmark::before{
-  font-size:clamp(76px,12vw,132px);
-  letter-spacing:-1.3px;
-  transform:skewX(-3deg);
-  transform-origin:center;
-}
-.hero-wordmark::after{
-  font-size:clamp(18px,2.8vw,30px);
-  margin:5px 0 0 clamp(155px,31%,250px);
-}
-
-.footer-brand{max-width:360px!important}
-.footer-brand::before{font-size:58px}
-.footer-brand::after{font-size:15px;margin:7px 0 0 96px}
-
-@media(max-width:600px){
-  .brand-logo{min-width:150px}
-  .brand-logo::before{font-size:31px;letter-spacing:-.5px}
-  .brand-logo::after{font-size:8px;margin-left:46px;margin-top:6px}
-  .hero-wordmark{margin:13px auto 21px!important}
-  .hero-wordmark::before{font-size:clamp(58px,18.5vw,86px);letter-spacing:-.8px}
-  .hero-wordmark::after{font-size:14px;margin-left:32%;margin-top:4px}
-  .footer-brand::before{font-size:47px}
-  .footer-brand::after{font-size:12px;margin-left:77px}
-}
-@media(prefers-reduced-motion:reduce){
-  .hero-wordmark::before{transform:none}
+@media(max-width:360px){
+  .brand-logo{width:96px!important}
+  .hero-wordmark{width:min(330px,74vw)!important}
 }
