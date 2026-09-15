@@ -28,11 +28,20 @@
     let index = 0;
     let timer;
 
+    // Load every slide eagerly. The old lazy-loaded off-screen slides could remain
+    // empty when the 3-second horizontal transition moved to them.
     SLIDES.forEach((slide, i) => {
       const figure = document.createElement('figure');
       figure.className = 'hero-food-slide';
-      figure.innerHTML = `<img src="${slide.image}" alt="${slide.en}" loading="${i === 0 ? 'eager' : 'lazy'}" />`;
+      const image = document.createElement('img');
+      image.src = slide.image;
+      image.alt = slide.en;
+      image.loading = 'eager';
+      image.decoding = 'async';
+      image.onerror = () => figure.classList.add('image-failed');
+      figure.appendChild(image);
       track.appendChild(figure);
+
       const dot = document.createElement('button');
       dot.type = 'button';
       dot.className = 'hero-food-dot';
