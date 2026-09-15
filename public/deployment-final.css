@@ -3,41 +3,43 @@ html,body,#root{max-width:100%;min-width:0;overflow-x:hidden!important}
 html{scroll-behavior:auto!important}
 *,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
-/* Remove the retired search/filter/category surfaces completely from the visual layout. */
-.sticky-nav,.premium-nav-actions,.premium-dietary-row,.hero-search,.hero-food-carousel{display:none!important}
-.discovery-strip{display:none!important}
+/* Final navigation surfaces: keep the search field, remove retired horizontal/filter bars. */
+.sticky-nav,.premium-nav-actions,.premium-dietary-row{display:none!important}
+.hero-food-carousel,.discovery-strip{display:none!important}
+.hero-search{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:20!important;width:min(92vw,800px)!important;max-width:800px!important;margin:22px auto 0!important}
+.hero-search input{min-width:0!important;width:100%!important}
 
-/* Small-phone header: EN / T only. */
+/* Use the uploaded owner-provided Chocodew brand artwork everywhere the old SVG was used. */
+.brand-logo{display:block!important;width:min(30vw,230px)!important;max-width:230px!important;min-width:0!important;height:58px!important;background:url('/chocodew-brand.jpeg') center/contain no-repeat!important;flex:0 1 auto!important}
+.brand-logo img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;opacity:0!important}
+.hero-wordmark{display:none!important}
+.restaurant-name{display:none!important}
+.footer-brand>img{display:block!important;width:min(220px,70vw)!important;height:auto!important;object-fit:contain!important;content:url('/chocodew-brand.jpeg')!important}
+
+/* Small-phone header: compact EN / T plus a larger order target without clipping. */
 @media(max-width:700px){
   .hero{padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))!important}
-  .hero nav{width:100%;gap:4px}
-  .brand-logo{flex:0 1 auto;max-width:112px}
-  .nav-actions{gap:4px;min-width:0;max-width:52vw}
-  .lang-switch{width:82px!important;min-width:82px!important;height:38px!important;padding:0 8px!important;font-size:11px!important;gap:5px!important}
-  .lang-switch span:last-of-type{font-size:0}
+  .hero nav{width:100%!important;gap:4px!important;align-items:center!important}
+  .brand-logo{width:clamp(92px,32vw,142px)!important;max-width:142px!important;height:48px!important}
+  .nav-actions{gap:4px!important;min-width:0!important;max-width:55vw!important}
+  .lang-switch{width:78px!important;min-width:78px!important;height:38px!important;padding:0 7px!important;font-size:11px!important;gap:5px!important}
+  .lang-switch span:last-of-type{font-size:0!important}
   .lang-switch span:last-of-type::after{content:'T';font-size:11px}
-  .cart-pill{width:42px!important;height:38px!important;min-width:42px!important;padding:0!important}
+  .cart-pill{width:46px!important;height:42px!important;min-width:46px!important;padding:0!important}
   .cart-pill span{display:none!important}
-  .hero-copy>p{max-width:100%;overflow-wrap:anywhere}
+  .cart-pill b{font-size:10px!important}
+  .hero-search{width:calc(100% - 24px)!important;margin-top:18px!important}
+  .hero-search input{font-size:13px!important}
 }
 @media(max-width:360px){
-  .brand-logo{max-width:96px}
-  .lang-switch{width:72px!important;min-width:72px!important;padding-inline:6px!important}
-  .cart-pill{width:38px!important;min-width:38px!important}
+  .brand-logo{width:clamp(86px,30vw,112px)!important;height:44px!important}
+  .lang-switch{width:68px!important;min-width:68px!important;padding-inline:5px!important}
+  .cart-pill{width:40px!important;min-width:40px!important;height:38px!important}
+  .hero-search{width:calc(100% - 16px)!important;margin-top:15px!important}
+  .hero-search input{font-size:12px!important}
 }
 
-/* Restaurant identity: visible text name in the hero, independent of the artwork logo. */
-.restaurant-name{display:block!important;margin:0 auto 7px!important;color:#f7d49c!important;font-family:'Quicksand','DM Sans',sans-serif!important;font-size:clamp(11px,2vw,15px)!important;font-weight:800!important;letter-spacing:2.8px!important;line-height:1.2!important;text-align:center!important;text-transform:uppercase!important;text-shadow:0 2px 10px rgba(0,0,0,.3)!important}
-.restaurant-name b{color:#e9a15d!important;font-weight:900!important;padding-inline:4px!important}
-@media(max-width:700px){.restaurant-name{font-size:10px!important;letter-spacing:2px!important;margin-bottom:5px!important}}
-@media(max-width:360px){.restaurant-name{font-size:9px!important;letter-spacing:1.6px!important}}
-
-/* Keep the hero compact after removing the search surface. */
-.hero-copy{max-width:760px;min-width:0}
-.hero-copy>p{max-width:700px}
-.hero-wordmark{max-width:88vw;min-width:0}
-
-/* Efficient menu grid: one featured card across the first row, then two/three columns. */
+/* Efficient menu grid: smaller cards for long menus. */
 .menu-section{width:100%;max-width:1180px;min-width:0;margin-inline:auto;padding-inline:max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right))}
 .menu-section .grid{width:100%;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .menu-section .grid .featured{grid-column:span 2}
@@ -55,7 +57,6 @@ html{scroll-behavior:auto!important}
 .section-head h2{font-size:34px}
 .section-head img{width:70px;height:70px;border-width:4px}
 
-/* Larger My Order target on the persistent mobile touch bar. */
 @media(max-width:700px){
   .menu-section .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .menu-section .grid .featured{grid-column:1/-1}
@@ -65,9 +66,8 @@ html{scroll-behavior:auto!important}
   .section-head{margin-bottom:10px}
   .section-head h2{font-size:29px!important}
   .section-head img{width:58px!important;height:58px!important}
-  .mobile-bottom-nav{height:76px!important;min-height:76px!important}
-  .mobile-bottom-nav .order,.mobile-bottom-nav .my-order,.mobile-bottom-nav button:nth-child(3){transform:scale(1.16)!important}
-  .mobile-bottom-nav button:nth-child(3){transform-origin:center bottom!important}
+  .mobile-bottom-nav{height:78px!important;min-height:78px!important}
+  .mobile-bottom-nav button:nth-child(3){width:78px!important;height:78px!important;min-width:78px!important;transform:translateY(-8px)!important;transform-origin:center bottom!important}
   .mobile-bottom-nav button{min-width:0}
 }
 @media(max-width:360px){
@@ -80,9 +80,18 @@ html{scroll-behavior:auto!important}
   .card-info h3{font-size:11px}
   .price{font-size:11px}
   .add{min-height:35px;font-size:9px;padding:7px 5px}
-  .mobile-bottom-nav{height:72px!important;min-height:72px!important}
-  .mobile-bottom-nav .order,.mobile-bottom-nav .my-order,.mobile-bottom-nav button:nth-child(3){transform:scale(1.12)!important}
+  .mobile-bottom-nav{height:74px!important;min-height:74px!important}
+  .mobile-bottom-nav button:nth-child(3){width:70px!important;height:70px!important;min-width:70px!important;transform:translateY(-6px)!important}
 }
+
+/* Circular category wheel: visible, dark, touch/swipe friendly, and hideable. */
+.floating-category-wheel{z-index:430!important;pointer-events:auto!important}
+.floating-category-wheel.is-near-top{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+.floating-category-button{background:#2b120b!important;border-color:#7f4b31!important;color:#fff7ed!important;box-shadow:0 7px 18px rgba(25,7,2,.36)!important}
+.floating-category-button.active{background:#8f3f1f!important;border-color:#d58a4c!important}
+.floating-category-toggle{background:#24100a!important;color:#fff5e8!important}
+@media(max-width:700px){.floating-category-wheel{bottom:108px!important;right:max(4px,env(safe-area-inset-right))!important}}
+@media(max-width:360px){.floating-category-wheel{bottom:100px!important;right:2px!important}}
 
 /* Compact dish detail: never consume the whole phone screen. */
 .overlay{padding:10px!important;background:rgba(20,8,5,.78)!important}
@@ -100,6 +109,6 @@ html{scroll-behavior:auto!important}
 .support-button{width:max-content;max-width:100%;min-height:48px!important;padding:8px 12px!important;border-radius:16px!important;gap:8px!important}
 .support-button::before{width:28px;height:28px}
 
-/* No hover enlargement, blinking, or layout-shifting transforms. */
+/* No blur, hover enlargement, blinking, or autonomous layout motion. */
 .card:hover,.card:hover .card-image img,.like:hover,.add:hover,.primary:hover,.close:hover,.mobile-bottom-nav button:hover{transform:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
