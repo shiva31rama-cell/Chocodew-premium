@@ -1,4 +1,4 @@
-/* Final mobile interaction layer: never let fixed controls obscure content. */
+/* Final interaction layer. Keep controls independent from page scrolling. */
 .like{z-index:8!important}
 .like svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.9}
 .like.liked svg{fill:currentColor;stroke:currentColor}
@@ -23,21 +23,9 @@
 }
 .favourite-remove:hover{transform:scale(1.05)}
 
-.mobile-bottom-nav.nav-collision-hidden{
-  opacity:0!important;
-  visibility:hidden!important;
-  pointer-events:none!important;
-  transform:translateY(calc(100% + 16px))!important;
-}
-.mobile-bottom-nav{transition:opacity .18s ease,visibility .18s ease,transform .18s ease}
-
 @media(max-width:760px){
-  /* The rail owns the visual slot when it is close to the fixed bottom navigation. */
-  .category-nav-collision .mobile-bottom-nav{opacity:0;visibility:hidden;pointer-events:none}
-  .sticky-nav{z-index:70!important}
+  .sticky-nav{z-index:400!important}
   .sticky-nav .chips{padding-top:10px;padding-bottom:10px}
   .menu-section{scroll-margin-top:70px!important}
-  body{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
+  body{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
 }
-
-@media(prefers-reduced-motion:reduce){.mobile-bottom-nav{transition:none}}
