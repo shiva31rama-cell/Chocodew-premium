@@ -1,0 +1,28 @@
+.menu-refresh-control{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  margin:10px auto 0;
+  min-height:40px;
+  padding:8px 16px;
+  border:1px solid rgba(119,73,45,.24);
+  border-radius:999px;
+  background:rgba(255,251,244,.94);
+  color:#4a2718;
+  box-shadow:0 8px 22px rgba(65,31,13,.09);
+  font:600 13px/1 Quicksand,system-ui,sans-serif;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.menu-refresh-control:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(65,31,13,.13);background:#fff}
+.menu-refresh-control:active{transform:translateY(0) scale(.98)}
+.menu-refresh-icon{font-size:19px;line-height:1;display:inline-block}
+.menu-refresh-control.is-refreshing .menu-refresh-icon{animation:menu-refresh-spin .55s linear infinite}
+@keyframes menu-refresh-spin{to{transform:rotate(360deg)}}
+@media(max-width:760px){
+  .menu-refresh-control{width:max-content;min-height:38px;margin-top:8px;padding:8px 14px;font-size:12px}
+  .menu-refresh-icon{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){.menu-refresh-control,.menu-refresh-control.is-refreshing .menu-refresh-icon{animation:none;transition:none}}
