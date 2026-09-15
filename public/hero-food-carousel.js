@@ -8,20 +8,18 @@
     { image: 'https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=1200&q=88', en: 'A sweet finish', te: 'స్వీట్ ఫినిష్' }
   ];
 
-  function getMenuSlides() {
-    const images = [...document.querySelectorAll('.card-image img')]
-      .map((img) => ({ image: img.currentSrc || img.src, title: img.alt || img.closest('.card')?.querySelector('h3')?.textContent || 'ChocoDew favourite' }))
-      .filter((item) => item.image && /^https?:/i.test(item.image));
+  const uniqueMenuImages = () => {
     const unique = [];
     const seen = new Set();
-    for (const item of images) {
-      if (seen.has(item.image)) continue;
-      seen.add(item.image);
-      unique.push({ image: item.image, en: item.title, te: item.title });
-      if (unique.length === 6) break;
-    }
-    return unique.length >= 4 ? unique : FALLBACKS;
-  }
+    document.querySelectorAll('.card-image img').forEach(img => {
+      const image = img.currentSrc || img.src || img.getAttribute('src') || '';
+      if (!image || !/^https?:/i.test(image) || seen.has(image)) return;
+      seen.add(image);
+      const title = img.alt || img.closest('.card')?.querySelector('h3')?.textContent?.trim() || 'ChocoDew favourite';
+      unique.push({ image, en: title, te: title });
+    });
+    return unique.slice(0, 6);
+  };
 
   function mount() {
     if (document.querySelector('.hero-food-carousel')) return true;
@@ -29,7 +27,8 @@
     const cards = document.querySelectorAll('.card-image img');
     if (!wordmark || cards.length < 4) return false;
 
-    const slides = getMenuSlides();
+    const menuSlides = uniqueMenuImages();
+    const slides = menuSlides.length >= 4 ? menuSlides : FALLBACKS;
     const wrap = document.createElement('section');
     wrap.className = 'hero-food-carousel';
     wrap.setAttribute('aria-label', 'Chocodew food highlights');
@@ -81,6 +80,24 @@
     wrap.addEventListener('focusout', restart);
     show();
     restart();
+
+    // item-image-upgrade.js can refine card images just after React paints.
+    // Re-sync the horizontal showcase so it always reflects the final menu imagery.
+    const syncFromMenu = () => {
+      const fresh = uniqueMenuImages();
+      if (fresh.length < 4) return;
+      fresh.forEach((slide, i) => {
+        const img = track.querySelectorAll('.hero-food-slide img')[i];
+        if (!img || img.src === slide.image) return;
+        img.src = slide.image;
+        img.alt = slide.en;
+        slides[i] = slide;
+      });
+      show();
+    };
+    window.setTimeout(syncFromMenu, 700);
+    window.setTimeout(syncFromMenu, 1500);
+    window.setTimeout(syncFromMenu, 2500);
     return true;
   }
 
