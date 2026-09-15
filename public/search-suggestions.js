@@ -8,18 +8,33 @@
 
   const normalize = value => String(value || '').toLowerCase().trim().replace(/\s+/g, ' ');
   const escapeHtml = value => String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
+  const catalog = new Map();
 
-  function getItems() {
-    return [...document.querySelectorAll('.menu-section')].flatMap(section => {
+  function collectItems() {
+    document.querySelectorAll('.menu-section').forEach(section => {
       const categoryId = section.id || '';
       const categoryName = section.querySelector('.section-head h2')?.textContent?.trim() || '';
-      return [...section.querySelectorAll('.card')].map(card => {
+      section.querySelectorAll('.card').forEach(card => {
         const name = card.querySelector('.card-info h3')?.textContent?.trim() || '';
-        const price = card.querySelector('.price strong')?.textContent?.trim() || '';
-        const image = card.querySelector('.card-image img')?.getAttribute('src') || '';
-        return { card, name, price, image, categoryId, categoryName };
-      }).filter(item => item.name);
+        if (!name) return;
+        const key = `${categoryId}:${normalize(name)}`;
+        catalog.set(key, {
+          name,
+          price: card.querySelector('.price strong')?.textContent?.trim() || '',
+          image: card.querySelector('.card-image img')?.currentSrc || card.querySelector('.card-image img')?.getAttribute('src') || '',
+          categoryId,
+          categoryName
+        });
+      });
     });
+  }
+
+  function getLiveCard(item) {
+    return [...document.querySelectorAll(`#${CSS.escape(item.categoryId)} .card`)].find(card =>
+      normalize(card.querySelector('.card-info h3')?.textContent) === normalize(item.name)
+    ) || [...document.querySelectorAll('.card')].find(card =>
+      normalize(card.querySelector('.card-info h3')?.textContent) === normalize(item.name)
+    );
   }
 
   function rank(item, q) {
@@ -46,6 +61,7 @@
     search.appendChild(panel);
 
     const render = () => {
+      collectItems();
       const q = normalize(input.value);
       if (!q) {
         panel.classList.remove('visible');
@@ -53,7 +69,7 @@
         return;
       }
 
-      const matches = getItems()
+      const matches = [...catalog.values()]
         .map(item => ({ ...item, score: rank(item, q) }))
         .filter(item => item.score > 0)
         .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name))
@@ -79,12 +95,13 @@
           <span class="suggestion-arrow" aria-hidden="true">›</span>
         `;
         button.addEventListener('click', () => {
+          const card = getLiveCard(item);
           input.value = item.name;
           input.dispatchEvent(new Event('input', { bubbles: true }));
           panel.classList.remove('visible');
-          item.card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
           setTimeout(() => {
-            const clickable = item.card.querySelector('.card-image, .card-info');
+            const clickable = card?.querySelector('.card-image, .card-info');
             clickable?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
           }, 300);
         });
@@ -94,7 +111,7 @@
     };
 
     input.addEventListener('input', render);
-    input.addEventListener('focus', () => { if (input.value.trim()) render(); });
+    input.addEventListener('focus', () => { collectItems(); if (input.value.trim()) render(); });
     input.addEventListener('keydown', event => {
       if (event.key === 'Escape') panel.classList.remove('visible');
     });
@@ -104,7 +121,8 @@
     return true;
   }
 
-  const observer = new MutationObserver(() => install());
+  const observer = new MutationObserver(() => { collectItems(); install(); });
   observer.observe(document.documentElement, { childList: true, subtree: true });
+  collectItems();
   install();
 })();
