@@ -7,20 +7,20 @@
   let sections = [];
   let wheel = null;
 
-  const getLabel = button => (button?.textContent || '').trim();
-
   function mount() {
     const nav = document.querySelector('.sticky-nav');
     const sourceButtons = nav ? [...nav.querySelectorAll('.chips button')] : [];
-    if (!sourceButtons.length) return false;
+    const sourceSections = [...document.querySelectorAll('.menu-section')];
+    if (!sourceButtons.length || !sourceSections.length) return false;
     if (mounted) return true;
 
-    buttons = sourceButtons.map(button => ({
-      label: getLabel(button),
-      id: button.dataset.categoryId || '',
-    })).filter(item => item.id && item.label);
+    // The React category bar is ordered as All + one button per menu section.
+    buttons = sourceSections.map((section, index) => ({
+      label: (sourceButtons[index + 1]?.textContent || section.querySelector('.section-head h2')?.textContent || '').trim(),
+      id: section.id,
+    })).filter(item => item.label && item.id);
+    if (!buttons.length) return false;
 
-    // The floating wheel replaces the old horizontal category strip.
     nav.remove();
     sections = buttons.map(item => document.getElementById(item.id)).filter(Boolean);
 
