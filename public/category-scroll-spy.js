@@ -1,6 +1,6 @@
 (() => {
-  // Scroll spy: the category rail stays fixed while its active pill follows the
-  // section being viewed. Only the rail scrolls horizontally; the page never jumps.
+  // Keep the category rail fixed and readable while the active pill follows
+  // the section currently in view. The page never moves by itself.
   const init = () => {
     const nav = document.querySelector('.sticky-nav');
     const chips = nav?.querySelector('.chips');
@@ -8,6 +8,7 @@
     if (!nav || !chips || !sections.length) return false;
 
     const buttons = [...chips.querySelectorAll('button')];
+    if (!buttons.length) return false;
     buttons.forEach((button, index) => {
       button.dataset.categoryId = index === 0 ? 'all' : (sections[index - 1]?.id || '');
     });
@@ -15,19 +16,26 @@
     let activeId = '';
     let raf = 0;
     let userScrollingRail = false;
-    let railTimer = 0;
+    let releaseTimer = 0;
 
-    chips.addEventListener('touchstart', () => { userScrollingRail = true; window.clearTimeout(railTimer); }, { passive:true });
-    chips.addEventListener('pointerdown', () => { userScrollingRail = true; window.clearTimeout(railTimer); }, { passive:true });
-    const releaseRail = () => { window.clearTimeout(railTimer); railTimer = window.setTimeout(() => { userScrollingRail = false; }, 450); };
+    const startRailInteraction = () => {
+      userScrollingRail = true;
+      window.clearTimeout(releaseTimer);
+    };
+    const releaseRail = () => {
+      window.clearTimeout(releaseTimer);
+      releaseTimer = window.setTimeout(() => { userScrollingRail = false; }, 180);
+    };
+    chips.addEventListener('touchstart', startRailInteraction, { passive:true });
+    chips.addEventListener('pointerdown', startRailInteraction, { passive:true });
     chips.addEventListener('touchend', releaseRail, { passive:true });
     chips.addEventListener('pointerup', releaseRail, { passive:true });
-    chips.addEventListener('scroll', releaseRail, { passive:true });
+    chips.addEventListener('pointercancel', releaseRail, { passive:true });
 
     const centerActive = button => {
       if (!button || userScrollingRail) return;
       const target = button.offsetLeft - (chips.clientWidth - button.offsetWidth) / 2;
-      chips.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+      chips.scrollLeft = Math.max(0, Math.min(chips.scrollWidth - chips.clientWidth, target));
     };
 
     const update = () => {
@@ -48,7 +56,20 @@
     const schedule = () => { if (!raf) raf = requestAnimationFrame(update); };
     window.addEventListener('scroll', schedule, { passive:true });
     window.addEventListener('resize', schedule, { passive:true });
-    buttons.forEach(button => button.addEventListener('click', () => { userScrollingRail = false; window.setTimeout(() => centerActive(button), 40); }));
+
+    // Category taps are explicit user actions. Jump directly to the section;
+    // there is no animated page scroll or delayed motion.
+    buttons.forEach(button => button.addEventListener('click', () => {
+      userScrollingRail = false;
+      const id = button.dataset.categoryId;
+      if (id === 'all') {
+        window.scrollTo({ top:0, behavior:'auto' });
+        return;
+      }
+      const section = document.getElementById(id);
+      if (section) window.scrollTo({ top: Math.max(0, section.offsetTop - nav.offsetHeight), behavior:'auto' });
+    }));
+
     update();
     return true;
   };
