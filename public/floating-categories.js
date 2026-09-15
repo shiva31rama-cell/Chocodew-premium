@@ -1,5 +1,5 @@
 (() => {
-  const ICONS = {
+  const FALLBACK_ICONS = {
     appetizers:'🍴', salads:'🥗', omlet:'🍳', maggi:'🍜', 'fried-chicken':'🍗',
     'white-pasta':'🍝', 'red-pasta':'🍝', burger:'🍔', sandwich:'🥪', subs:'🌭',
     wraps:'🌯', pizza:'🍕', 'fruit-juices':'🧃', 'ice-creams':'🍨', desserts:'🍰',
@@ -16,7 +16,8 @@
     if(mounted) return true;
     buttons=sourceSections.map((section,index)=>({
       label:(sourceButtons[index+1]?.textContent||section.querySelector('.section-head h2')?.textContent||'').trim(),
-      id:section.id
+      id:section.id,
+      image:section.querySelector('.section-head img')?.currentSrc||section.querySelector('.section-head img')?.src||''
     })).filter(item=>item.label&&item.id);
     if(!buttons.length) return false;
     if(nav) nav.remove();
@@ -61,7 +62,8 @@
       const button=document.createElement('button');
       button.type='button'; button.className=`floating-category-button ${slot===0?'active':''}`;
       button.style.setProperty('--slot',slot); button.setAttribute('aria-label',item.label); button.title=item.label;
-      button.innerHTML=`<span class="floating-category-icon" aria-hidden="true">${ICONS[item.id]||'•'}</span><span class="floating-category-label">${item.label}</span>`;
+      const visual=item.image ? `<img class="floating-category-image" src="${item.image}" alt="" loading="lazy" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'floating-category-fallback',textContent:'${FALLBACK_ICONS[item.id]||'•'}'}))">` : `<span class="floating-category-fallback" aria-hidden="true">${FALLBACK_ICONS[item.id]||'•'}</span>`;
+      button.innerHTML=`<span class="floating-category-icon" aria-hidden="true">${visual}</span><span class="floating-category-label">${item.label}</span>`;
       button.addEventListener('click',()=>{if(touchMoved){touchMoved=false;return;} if(!target)return;activeIndex=index;render();window.scrollTo({top:Math.max(0,target.getBoundingClientRect().top+window.scrollY-8),behavior:'auto'});});
       orbit.appendChild(button);
     }
