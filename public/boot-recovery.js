@@ -1,75 +1,30 @@
 (() => {
-  // Recover gracefully from stale/corrupt browser storage before React mounts.
-  // Older menu versions used different cart shapes; invalid rows can crash the first render.
-  const safeRead = (key) => {
-    try {
-      const raw = window.localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : null;
-    } catch {
-      return null;
-    }
-  };
-
-  const safeWrite = (key, value) => {
-    try { window.localStorage.setItem(key, JSON.stringify(value)); } catch {}
-  };
-
-  try {
-    const cart = safeRead('chocodew-cart');
-    if (!Array.isArray(cart)) {
-      safeWrite('chocodew-cart', []);
-    } else {
-      const validCart = cart.filter(row =>
-        row && typeof row === 'object' &&
-        row.item && typeof row.item === 'object' &&
-        row.variant && typeof row.variant === 'object' &&
-        Number.isFinite(Number(row.variant.price)) &&
-        Number.isFinite(Number(row.quantity)) && Number(row.quantity) > 0
-      );
-      if (validCart.length !== cart.length) safeWrite('chocodew-cart', validCart);
-    }
-
-    const favourites = safeRead('chocodew-favourites');
-    if (!Array.isArray(favourites)) safeWrite('chocodew-favourites', []);
-    else safeWrite('chocodew-favourites', favourites.filter(value => typeof value === 'string'));
-  } catch {}
-
-  let recovered = false;
-  try { recovered = sessionStorage.getItem('chocodew-boot-recovered') === '1'; } catch {}
-
-  const showRecoveryMessage = () => {
+  // Startup guard: never leave a failed React mount looking like a mysterious
+  // white page. React mounts asynchronously because Vite serves the module.
+  const showStartupError = (reason = 'The menu could not start.') => {
     const root = document.getElementById('root');
     if (!root || root.childElementCount > 0) return;
     root.innerHTML = `
       <main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#f8f1e9;font-family:system-ui,-apple-system,sans-serif;color:#321408">
-        <section style="width:min(520px,100%);padding:32px 24px;text-align:center;background:#fffdfa;border:1px solid #eadbca;border-radius:24px;box-shadow:0 18px 50px rgba(45,20,10,.12)">
+        <section style="width:min(560px,100%);padding:32px 24px;text-align:center;background:#fffdfa;border:1px solid #eadbca;border-radius:24px;box-shadow:0 18px 50px rgba(45,20,10,.12)">
           <div style="font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#c98242">Chocodew · The Bakeshop</div>
-          <h1 style="margin:12px 0 8px;font-size:28px">The menu needs one more refresh</h1>
-          <p style="margin:0 auto 22px;max-width:420px;line-height:1.6;color:#75675f">We cleared an invalid browser session and tried to recover automatically. Please reload once to open the menu.</p>
+          <h1 style="margin:12px 0 8px;font-size:28px">The menu didn't start</h1>
+          <p style="margin:0 auto 8px;max-width:460px;line-height:1.6;color:#75675f">${reason}</p>
+          <p style="margin:0 auto 22px;max-width:460px;line-height:1.6;color:#75675f">If you are running the project locally, make sure the Vite terminal is still running and open the address shown there.</p>
           <button id="chocodew-retry" style="border:0;border-radius:12px;padding:12px 18px;background:#54210e;color:#fff7ef;font-weight:800;cursor:pointer">Reload menu</button>
         </section>
       </main>`;
     document.getElementById('chocodew-retry')?.addEventListener('click', () => window.location.reload());
   };
 
-  const recoverIfBlank = () => {
+  const checkMount = () => {
     const root = document.getElementById('root');
-    if (root && root.childElementCount === 0 && !recovered) {
-      try { sessionStorage.setItem('chocodew-boot-recovered', '1'); } catch {}
-      try { localStorage.removeItem('chocodew-cart'); } catch {}
-      window.location.reload();
-      return;
+    if (root && root.childElementCount === 0) {
+      showStartupError('The React app did not mount. This usually means the local Vite module did not load or the browser blocked it.');
     }
-    if (root && root.childElementCount === 0 && recovered) showRecoveryMessage();
   };
 
-  window.addEventListener('error', () => window.setTimeout(recoverIfBlank, 80));
-  window.addEventListener('unhandledrejection', () => window.setTimeout(recoverIfBlank, 80));
-  window.setTimeout(recoverIfBlank, 4000);
-  window.setTimeout(() => {
-    const root = document.getElementById('root');
-    if (root && root.childElementCount > 0) {
-      try { sessionStorage.removeItem('chocodew-boot-recovered'); } catch {}
-    }
-  }, 4500);
+  window.addEventListener('error', () => window.setTimeout(checkMount, 120));
+  window.addEventListener('unhandledrejection', () => window.setTimeout(checkMount, 120));
+  window.setTimeout(checkMount, 3500);
 })();
