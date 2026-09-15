@@ -1,0 +1,72 @@
+/* Chocodew Premium — modal / sticky-control layering guard.
+   Any temporary dialog must always sit above sticky navigation, search, and injected rails. */
+
+/* The detail dialog and order drawer are full-screen interaction layers. */
+.overlay,
+.cart-overlay{
+  position:fixed!important;
+  inset:0!important;
+  z-index:1000!important;
+}
+
+/* Dialog content stays above its own backdrop and never gets clipped by page controls. */
+.overlay .detail,
+.cart-overlay .drawer{
+  position:relative;
+  z-index:1001;
+}
+
+/* Sticky/injected page controls must never paint over a modal. */
+.sticky-nav,
+.hero-search,
+.search-suggestions,
+.chef-picks,
+.mobile-bottom-nav,
+.feedback-button,
+.top,
+.mobile-order-bar{
+  z-index:180!important;
+}
+
+/* Search suggestions are allowed to be above the normal page, but not above dialogs. */
+body:has(.overlay) .hero-search,
+body:has(.overlay) .search-suggestions,
+body:has(.overlay) .sticky-nav,
+body:has(.overlay) .chef-picks,
+body:has(.overlay) .mobile-bottom-nav,
+body:has(.overlay) .feedback-button,
+body:has(.overlay) .top,
+body:has(.overlay) .mobile-order-bar,
+body:has(.cart-overlay) .hero-search,
+body:has(.cart-overlay) .search-suggestions,
+body:has(.cart-overlay) .sticky-nav,
+body:has(.cart-overlay) .chef-picks,
+body:has(.cart-overlay) .mobile-bottom-nav,
+body:has(.cart-overlay) .feedback-button,
+body:has(.cart-overlay) .top,
+body:has(.cart-overlay) .mobile-order-bar{
+  z-index:180!important;
+}
+
+/* Prevent accidental background interaction while a full-screen dialog is open. */
+body:has(.overlay),
+body:has(.cart-overlay){
+  overflow:hidden;
+}
+
+@media(max-width:700px){
+  .overlay{padding:12px!important;align-items:center!important}
+  .overlay .detail{
+    width:min(100%,520px)!important;
+    max-height:calc(100dvh - 24px)!important;
+    overflow:auto!important;
+  }
+  .cart-overlay .drawer{
+    z-index:1001!important;
+  }
+}
+
+@supports not selector(body:has(.overlay)){
+  /* z-index on the overlay itself is the fallback for older browsers. */
+  .overlay,.cart-overlay{z-index:1000!important}
+}
