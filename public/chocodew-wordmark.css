@@ -1,10 +1,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Lobster&family=Quicksand:wght@400;500;600&display=swap');
 
-/* Chocodew wordmark recreation — CSS only. No logo/background image is used. */
+/* Chocodew wordmark — CSS-only recreation of the owner's supplied reference.
+   No logo/background image is used. The look comes from Lobster typography,
+   warm ivory lettering, deep chocolate extrusion and soft brown depth. */
 .brand-logo,
 .hero-wordmark,
 .footer-brand {
   position: relative;
+  overflow: visible !important;
 }
 
 .brand-logo img,
@@ -17,7 +20,6 @@
   width: auto !important;
   height: auto !important;
   min-width: 190px;
-  overflow: visible !important;
   border-radius: 0 !important;
   box-shadow: none !important;
   color: #fffaf3;
@@ -31,17 +33,22 @@
   display: block;
   font-family: 'Lobster', 'Brush Script MT', 'Segoe Script', cursive;
   font-weight: 400;
-  letter-spacing: .2px;
-  line-height: .82;
+  letter-spacing: -0.55px;
+  line-height: .78;
   white-space: nowrap;
-  color: #fffdf9;
+  color: #fffaf1;
+  -webkit-text-stroke: .55px rgba(255,255,255,.28);
   text-shadow:
-    0 3px 0 #5b1e0f,
-    0 5px 7px rgba(30, 5, 0, .55),
-    2px 2px 0 rgba(91, 30, 15, .7);
-  -webkit-text-stroke: .35px rgba(255,255,255,.35);
+    1px 1px 0 #7a2413,
+    2px 2px 0 #691b0d,
+    3px 3px 0 #5a160b,
+    4px 4px 0 #4c1208,
+    5px 5px 0 #3e0e07,
+    6px 7px 0 rgba(55,11,5,.82),
+    8px 10px 12px rgba(35,7,2,.55);
 }
 
+/* The reference uses a clean, thin lowercase subtitle tucked beneath the wordmark. */
 .brand-logo::after,
 .hero-wordmark::after,
 .footer-brand::after {
@@ -49,56 +56,59 @@
   display: block;
   font-family: 'Quicksand', 'DM Sans', sans-serif;
   font-weight: 500;
-  letter-spacing: .5px;
+  letter-spacing: .15px;
   line-height: 1;
   text-transform: lowercase;
   color: #fffaf4;
 }
 
 .brand-logo::before { font-size: 37px; }
-.brand-logo::after { font-size: 11px; margin: 4px 0 0 56px; }
+.brand-logo::after { font-size: 11px; margin: 5px 0 0 56px; }
 
 .hero-wordmark {
-  width: min(610px, 100%) !important;
-  margin: 14px 0 22px !important;
-  overflow: visible !important;
+  width: min(640px, 100%) !important;
+  margin: 10px 0 24px !important;
   border-radius: 0 !important;
   box-shadow: none !important;
   aspect-ratio: auto !important;
 }
 
 .hero-wordmark::before {
-  font-size: clamp(68px, 10vw, 116px);
-  transform: skewX(-4deg);
+  font-size: clamp(70px, 10.8vw, 122px);
+  transform: skewX(-2deg);
   transform-origin: left center;
 }
 .hero-wordmark::after {
-  font-size: clamp(18px, 2.7vw, 29px);
-  margin: 3px 0 0 clamp(145px, 29%, 245px);
-  letter-spacing: .2px;
+  font-size: clamp(18px, 2.8vw, 30px);
+  margin: 5px 0 0 clamp(150px, 31%, 255px);
 }
 
 .footer-brand {
-  max-width: 360px !important;
-  overflow: visible !important;
+  max-width: 380px !important;
 }
-.footer-brand::before { font-size: 56px; }
-.footer-brand::after { font-size: 16px; margin: 5px 0 0 92px; }
+.footer-brand::before { font-size: 59px; }
+.footer-brand::after { font-size: 16px; margin: 6px 0 0 96px; }
 
 @media (max-width: 600px) {
   .brand-logo { min-width: 155px; }
   .brand-logo::before { font-size: 31px; }
   .brand-logo::after { font-size: 9px; margin-left: 47px; }
 
-  .hero-wordmark { margin-top: 12px !important; margin-bottom: 18px !important; }
-  .hero-wordmark::before { font-size: clamp(58px, 18vw, 82px); }
+  .hero-wordmark {
+    margin-top: 10px !important;
+    margin-bottom: 19px !important;
+  }
+  .hero-wordmark::before {
+    font-size: clamp(60px, 19vw, 86px);
+    letter-spacing: -0.65px;
+  }
   .hero-wordmark::after {
     font-size: 15px;
-    margin-left: 32%;
+    margin: 5px 0 0 33%;
   }
 
-  .footer-brand::before { font-size: 48px; }
-  .footer-brand::after { font-size: 13px; margin-left: 78px; }
+  .footer-brand::before { font-size: 49px; }
+  .footer-brand::after { font-size: 13px; margin: 6px 0 0 79px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
