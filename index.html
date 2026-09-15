@@ -23,6 +23,10 @@
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon.svg" />
+
+    <!-- Load the core app stylesheet directly as well as through React/Vite.
+         This guarantees the premium shell is styled even while the React module is starting. -->
+    <link rel="stylesheet" href="/src/styles.css" />
     <link rel="stylesheet" href="/premium-polish.css" />
     <link rel="stylesheet" href="/ux-polish.css" />
     <link rel="stylesheet" href="/chocodew-wordmark.css" />
