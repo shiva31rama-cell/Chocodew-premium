@@ -3,18 +3,25 @@ html,body,#root{max-width:100%;min-width:0;overflow-x:hidden!important}
 html{scroll-behavior:auto!important}
 *,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
-/* Final navigation surfaces: keep the search field, remove retired horizontal/filter bars. */
+/* Retire the old horizontal/filter navigation and autonomous hero/discovery motion. */
 .sticky-nav,.premium-nav-actions,.premium-dietary-row{display:none!important}
 .hero-food-carousel,.discovery-strip{display:none!important}
 .hero-search{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:20!important;width:min(92vw,800px)!important;max-width:800px!important;margin:22px auto 0!important}
 .hero-search input{min-width:0!important;width:100%!important}
 
-/* Use the uploaded owner-provided Chocodew brand artwork everywhere the old SVG was used. */
+/* Owner brand artwork: use the supplied Chocodew artwork as the hero identity.
+   The crop keeps the logo itself prominent while blend treatment lets its warm
+   brown artwork sit naturally inside the chocolate hero instead of looking like
+   a separate white/rectangular card. */
 .brand-logo{display:block!important;width:min(30vw,230px)!important;max-width:230px!important;min-width:0!important;height:58px!important;background:url('/chocodew-brand.jpeg') center/contain no-repeat!important;flex:0 1 auto!important}
 .brand-logo img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;opacity:0!important}
-.hero-wordmark{display:none!important}
 .restaurant-name{display:none!important}
-.footer-brand>img{display:block!important;width:min(220px,70vw)!important;height:auto!important;object-fit:contain!important;content:url('/chocodew-brand.jpeg')!important}
+.hero-copy{display:flex!important;flex-direction:column!important;align-items:center!important}
+.hero-copy .hero-wordmark{display:block!important;order:1!important;width:min(88vw,720px)!important;height:170px!important;overflow:hidden!important;position:relative!important;margin:0 auto 2px!important}
+.hero-copy .hero-wordmark img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 47%!important;mix-blend-mode:screen!important;filter:contrast(1.06) saturate(.82)!important}
+.hero-copy .overline{order:2!important}
+.hero-copy>p{order:3!important}
+.footer-brand>img{display:block!important;width:min(220px,70vw)!important;height:auto!important;object-fit:contain!important;content:url('/chocodew-brand.jpeg')!important;mix-blend-mode:screen!important}
 
 /* Small-phone header: compact EN / T plus a larger order target without clipping. */
 @media(max-width:700px){
@@ -25,16 +32,19 @@ html{scroll-behavior:auto!important}
   .lang-switch{width:78px!important;min-width:78px!important;height:38px!important;padding:0 7px!important;font-size:11px!important;gap:5px!important}
   .lang-switch span:last-of-type{font-size:0!important}
   .lang-switch span:last-of-type::after{content:'T';font-size:11px}
-  .cart-pill{width:46px!important;height:42px!important;min-width:46px!important;padding:0!important}
+  .cart-pill{width:52px!important;height:46px!important;min-width:52px!important;padding:0!important}
   .cart-pill span{display:none!important}
   .cart-pill b{font-size:10px!important}
+  .hero-copy .hero-wordmark{width:min(94vw,650px)!important;height:112px!important;margin-top:4px!important}
+  .hero-copy .hero-wordmark img{object-position:center 47%!important}
   .hero-search{width:calc(100% - 24px)!important;margin-top:18px!important}
   .hero-search input{font-size:13px!important}
 }
 @media(max-width:360px){
   .brand-logo{width:clamp(86px,30vw,112px)!important;height:44px!important}
   .lang-switch{width:68px!important;min-width:68px!important;padding-inline:5px!important}
-  .cart-pill{width:40px!important;min-width:40px!important;height:38px!important}
+  .cart-pill{width:48px!important;min-width:48px!important;height:42px!important}
+  .hero-copy .hero-wordmark{width:96vw!important;height:96px!important}
   .hero-search{width:calc(100% - 16px)!important;margin-top:15px!important}
   .hero-search input{font-size:12px!important}
 }
@@ -85,11 +95,14 @@ html{scroll-behavior:auto!important}
 }
 
 /* Circular category wheel: visible, dark, touch/swipe friendly, and hideable. */
-.floating-category-wheel{z-index:430!important;pointer-events:auto!important}
-.floating-category-wheel.is-near-top{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+.floating-category-wheel{z-index:430!important;pointer-events:none!important}
+.floating-category-wheel.is-near-top{opacity:1!important;visibility:visible!important;pointer-events:none!important}
+.floating-category-wheel.is-hidden{opacity:.96!important;visibility:visible!important;pointer-events:none!important}
+.floating-category-orbit{pointer-events:none!important}
 .floating-category-button{background:#2b120b!important;border-color:#7f4b31!important;color:#fff7ed!important;box-shadow:0 7px 18px rgba(25,7,2,.36)!important}
 .floating-category-button.active{background:#8f3f1f!important;border-color:#d58a4c!important}
-.floating-category-toggle{background:#24100a!important;color:#fff5e8!important}
+.floating-category-toggle{background:#24100a!important;color:#fff5e8!important;pointer-events:auto!important}
+.floating-category-button{pointer-events:auto!important}
 @media(max-width:700px){.floating-category-wheel{bottom:108px!important;right:max(4px,env(safe-area-inset-right))!important}}
 @media(max-width:360px){.floating-category-wheel{bottom:100px!important;right:2px!important}}
 
@@ -111,4 +124,5 @@ html{scroll-behavior:auto!important}
 
 /* No blur, hover enlargement, blinking, or autonomous layout motion. */
 .card:hover,.card:hover .card-image img,.like:hover,.add:hover,.primary:hover,.close:hover,.mobile-bottom-nav button:hover{transform:none!important}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}
+}
