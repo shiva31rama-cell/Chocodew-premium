@@ -1,61 +1,40 @@
 (() => {
+  // Lightweight scroll spy only. It updates the active category chip without
+  // calling scrollIntoView(), preventing horizontal nav movement/jitter while scrolling.
   const init = () => {
     const nav = document.querySelector('.sticky-nav');
     const chips = nav?.querySelector('.chips');
     const sections = [...document.querySelectorAll('.menu-section')];
     if (!nav || !chips || !sections.length) return false;
 
-    const chipButtons = [...chips.querySelectorAll('button')];
-    chipButtons.forEach((button, index) => {
-      // React renders All first, then categories in the same order as sections.
+    const buttons = [...chips.querySelectorAll('button')];
+    buttons.forEach((button, index) => {
       button.dataset.categoryId = index === 0 ? 'all' : (sections[index - 1]?.id || '');
     });
 
-    let ticking = false;
-    let currentId = '';
-    let suppressUntil = 0;
-
-    const setActive = (id, center = true) => {
-      const button = chipButtons.find(b => b.dataset.categoryId === id) || chipButtons[0];
-      chipButtons.forEach(b => b.classList.toggle('active', b === button));
-      if (center && button && id !== currentId) {
-        button.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-      }
-      currentId = id;
-    };
-
-    chipButtons.forEach(button => {
-      button.addEventListener('click', () => {
-        const id = button.dataset.categoryId;
-        if (!id || id === 'all') {
-          suppressUntil = performance.now() + 650;
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-          return;
-        }
-        suppressUntil = performance.now() + 900;
-        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, { capture: true });
-    });
+    let activeId = '';
+    let raf = 0;
 
     const update = () => {
-      ticking = false;
-      if (performance.now() < suppressUntil) return;
-      const offset = nav.getBoundingClientRect().bottom + 18;
-      let active = 'all';
+      raf = 0;
+      const offset = nav.getBoundingClientRect().bottom + 20;
+      let nextId = 'all';
       for (const section of sections) {
-        if (section.getBoundingClientRect().top <= offset) active = section.id;
+        if (section.getBoundingClientRect().top <= offset) nextId = section.id;
         else break;
       }
-      setActive(active);
+      if (nextId === activeId) return;
+      activeId = nextId;
+      const active = buttons.find(button => button.dataset.categoryId === nextId) || buttons[0];
+      buttons.forEach(button => button.classList.toggle('active', button === active));
     };
 
-    window.addEventListener('scroll', () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(update);
-      }
-    }, { passive: true });
-    window.addEventListener('resize', update, { passive: true });
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
     update();
     return true;
   };
