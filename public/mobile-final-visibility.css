@@ -1,0 +1,27 @@
+/* Chocodew Premium — final mobile visibility pass. */
+@media (max-width:700px){
+  body{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important;overflow-x:hidden}
+  main{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+  .menu-section:last-child{padding-bottom:calc(80px + env(safe-area-inset-bottom))!important}
+
+  .search-suggestions{max-height:300px!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .search-suggestion{min-height:52px!important;padding:8px 11px!important}
+  .suggestion-photo{width:38px!important;height:38px!important;flex:0 0 38px!important}
+  .suggestion-icon{width:26px!important;flex:0 0 26px!important;font-size:15px!important}
+  .suggestion-copy strong{font-size:12px!important}
+  .suggestion-copy small{font-size:9px!important}
+
+  .feedback-button,.top,.mobile-order-bar{bottom:calc(88px + env(safe-area-inset-bottom))!important}
+  .feedback-button,.top{right:14px!important}
+  .mobile-bottom-nav{bottom:calc(8px + env(safe-area-inset-bottom))!important;z-index:500!important}
+
+  .grid{padding-bottom:14px!important}
+  .card{min-width:0}
+  .card-image{overflow:hidden!important}
+  .card-image img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}
+
+  .sticky-nav{z-index:400!important}
+  .hero-search{z-index:450!important}
+  .search-suggestions{z-index:460!important}
+}
+@media (min-width:701px){.search-suggestions{max-height:min(460px,55vh)!important;overflow-y:auto}}
