@@ -1,0 +1,29 @@
+/* My Favourites — clear remove action on each saved dish image. */
+.favourites-grid .card-image{position:relative;overflow:hidden}
+.favourite-remove{
+  position:absolute;
+  top:10px;
+  right:10px;
+  z-index:8;
+  width:34px;
+  height:34px;
+  display:grid;
+  place-items:center;
+  padding:0;
+  border:1px solid rgba(255,255,255,.75);
+  border-radius:50%;
+  background:rgba(43,23,16,.88);
+  color:#fffaf3;
+  box-shadow:0 6px 18px rgba(25,8,3,.28);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  cursor:pointer;
+  transition:transform .18s ease,background .18s ease;
+}
+.favourite-remove span{font-size:24px;line-height:1;font-weight:400;margin-top:-2px}
+.favourite-remove:hover{transform:scale(1.06);background:#7f3515}
+.favourite-remove:focus-visible{outline:2px solid #e8b56f;outline-offset:2px}
+@media(max-width:600px){
+  .favourite-remove{top:7px;right:7px;width:31px;height:31px}
+  .favourite-remove span{font-size:21px}
+}
