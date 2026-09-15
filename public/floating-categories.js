@@ -1,6 +1,5 @@
 (() => {
-  const ICONS = ['🍽️','🥗','🍳','🍜','🍗','🍝','🍝','🍔','🥪','🌯','🍕','🧃','🍨','🍰','🥤','☕','🥛'];
-  const MAX_VISIBLE = 5;
+  const ICONS = ['🍴','🥗','🍳','🍜','🍗','🍝','🍝','🍔','🥪','🌯','🍕','🧃','🍨','🍰','🥤','☕','🥛'];
   let mounted = false;
   let raf = 0;
   let activeIndex = 0;
@@ -19,13 +18,11 @@
     buttons = sourceButtons.map(button => ({
       label: getLabel(button),
       id: button.dataset.categoryId || '',
-    })).filter(item => item.label);
+    })).filter(item => item.id && item.label);
 
-    // The new floating wheel replaces the old horizontal category/search/filter strip.
+    // The floating wheel replaces the old horizontal category strip.
     nav.remove();
-    sections = buttons
-      .map(item => document.getElementById(item.id))
-      .filter(Boolean);
+    sections = buttons.map(item => document.getElementById(item.id)).filter(Boolean);
 
     wheel = document.createElement('nav');
     wheel.className = 'floating-category-wheel';
@@ -71,10 +68,10 @@
       button.innerHTML = `<span class="floating-category-icon" aria-hidden="true">${ICONS[index] || '•'}</span><span class="floating-category-label">${item.label}</span>`;
       button.addEventListener('click', () => {
         if (!target) return;
-        const y = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 8);
-        window.scrollTo({ top: y, behavior: 'auto' });
         activeIndex = index;
+        const y = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 8);
         render();
+        window.scrollTo({ top: y, behavior: 'auto' });
       });
       orbit.appendChild(button);
     }
