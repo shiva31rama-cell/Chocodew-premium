@@ -2,6 +2,9 @@
   const LABELS = { en: { refresh: 'Refresh menu', search: 'Search menu', filter: 'Filter', all: 'All', veg: 'Veg', nonveg: 'Non-Veg' }, te: { refresh: 'మెనూ రిఫ్రెష్', search: 'మెనూలో వెతకండి', filter: 'ఫిల్టర్', all: 'అన్ని', veg: 'వెజ్', nonveg: 'నాన్-వెజ్' } };
   const NON_VEG = /\b(chicken|mutton|fish|prawn|prawns|sea ?food|sausage|kabab|kabah|wings|poppers|strips|lolypop|lollipop|shawarma|egg|keema|meat|non[ -]?veg)\b/i;
   let dietary = 'all';
+  let dietaryFrame = 0;
+  let mainObserver = null;
+  let lastLanguage = '';
 
   function labels() { return document.documentElement.lang === 'te' ? LABELS.te : LABELS.en; }
 
@@ -13,6 +16,7 @@
   }
 
   function applyDietary() {
+    dietaryFrame = 0;
     document.querySelectorAll('.menu-section').forEach(section => {
       let visible = 0;
       section.querySelectorAll('.card').forEach(card => {
@@ -26,6 +30,25 @@
     });
   }
 
+  function queueDietary() {
+    if (dietaryFrame) return;
+    dietaryFrame = window.requestAnimationFrame(applyDietary);
+  }
+
+  function installMainObserver() {
+    const main = document.querySelector('main');
+    if (!main || mainObserver) return;
+    mainObserver = new MutationObserver(mutations => {
+      const menuChanged = mutations.some(mutation => {
+        if (mutation.type !== 'childList') return false;
+        const target = mutation.target instanceof Element ? mutation.target : null;
+        return Boolean(target?.closest('.menu-section') || [...mutation.addedNodes].some(node => node instanceof Element && (node.matches('.menu-section,.card') || node.querySelector('.menu-section,.card'))));
+      });
+      if (menuChanged) queueDietary();
+    });
+    mainObserver.observe(main, { childList: true, subtree: true });
+  }
+
   function addControls() {
     const nav = document.querySelector('.sticky-nav');
     const chips = nav?.querySelector('.chips');
@@ -36,7 +59,7 @@
       const search = makeButton('premium-nav-search', '⌕', labels().search, labels().search);
       const refresh = makeButton('menu-refresh-control', '↻', labels().refresh, labels().refresh);
       search.addEventListener('click', () => document.querySelector('.hero-search input')?.focus({ preventScroll: true }));
-      refresh.addEventListener('click', () => { refresh.classList.add('is-refreshing'); refresh.setAttribute('aria-busy','true'); window.setTimeout(() => window.location.reload(), 180); });
+      refresh.addEventListener('click', () => { refresh.setAttribute('aria-busy','true'); window.setTimeout(() => window.location.reload(), 120); });
       actions.append(search, refresh); nav.appendChild(actions);
     }
 
@@ -47,17 +70,26 @@
       title.append(filterIcon, document.createTextNode(labels().filter));
       const group = document.createElement('div'); group.className = 'premium-dietary-group';
       const makeFilter = (key, icon, text) => {
-        const b = document.createElement('button'); b.type='button'; b.dataset.dietary=key; b.innerHTML=`<span class="dietary-symbol" aria-hidden="true">${icon}</span><span class="dietary-text">${text}</span>`;
-        b.addEventListener('click', () => { dietary = key; group.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b)); applyDietary(); });
+        const b = document.createElement('button');
+        b.type='button'; b.dataset.dietary=key;
+        b.innerHTML=`<span class="dietary-symbol" aria-hidden="true">${icon}</span><span class="dietary-text">${text}</span>`;
+        b.addEventListener('click', () => {
+          dietary = key;
+          group.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+          queueDietary();
+        });
         return b;
       };
       const all = makeFilter('all','✦',labels().all), veg = makeFilter('veg','◌',labels().veg), nonveg = makeFilter('nonveg','●',labels().nonveg);
       all.classList.add('active'); group.append(all,veg,nonveg); row.append(title,group); nav.appendChild(row);
     }
-    updateLanguage(); applyDietary(); return true;
+    updateLanguage(); queueDietary(); installMainObserver(); return true;
   }
 
   function updateLanguage() {
+    const current = document.documentElement.lang || 'en';
+    if (current === lastLanguage) return;
+    lastLanguage = current;
     const l = labels();
     const search = document.querySelector('.premium-nav-search'); if (search) { search.setAttribute('aria-label',l.search); search.title=l.search; }
     const refresh = document.querySelector('.menu-refresh-control'); if (refresh) { refresh.setAttribute('aria-label',l.refresh); refresh.title=l.refresh; }
@@ -66,10 +98,8 @@
     if (texts.length >= 3) { texts[0].textContent=l.all; texts[1].textContent=l.veg; texts[2].textContent=l.nonveg; }
   }
 
-  const observer = new MutationObserver(() => { addControls(); updateLanguage(); applyDietary(); });
-  observer.observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
-  const bodyObserver = new MutationObserver(() => { if (document.querySelector('.menu-section')) applyDietary(); });
-  bodyObserver.observe(document.body, { childList:true, subtree:true });
+  const languageObserver = new MutationObserver(() => { updateLanguage(); });
+  languageObserver.observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
   const boot = () => addControls() || window.setTimeout(boot, 150);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
