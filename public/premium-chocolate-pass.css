@@ -1,0 +1,59 @@
+/* ChocoDew premium chocolate direction: warm, glossy, readable, mobile-first. */
+:root{
+  --choco-950:#1b0804;
+  --choco-900:#2a0d06;
+  --choco-800:#43170b;
+  --choco-700:#67230f;
+  --cocoa:#8d3f1c;
+  --gold:#e6ad54;
+  --cream:#fff8ef;
+  --cream-2:#f6eadb;
+}
+
+body{background:radial-gradient(circle at 50% -10%,rgba(119,48,20,.08),transparent 34%),#fffaf4}
+.hero{background:
+  radial-gradient(circle at 84% 10%,rgba(198,91,35,.48),transparent 32%),
+  radial-gradient(circle at 14% 70%,rgba(97,30,10,.52),transparent 38%),
+  linear-gradient(145deg,#180704 0%,#3b1008 52%,#200804 100%) !important;
+  position:relative;overflow:hidden}
+.hero:after{content:'';position:absolute;left:-5%;right:-5%;bottom:-30px;height:95px;background:linear-gradient(180deg,transparent,#190603);pointer-events:none}
+.hero-copy,.hero-search,header nav{position:relative;z-index:3}
+.hero-copy:after{content:'Fresher Way';display:block;margin:7px auto 0;color:#efc36d;font-family:'Lobster','Brush Script MT',cursive;font-size:clamp(22px,4vw,38px);letter-spacing:.5px;text-shadow:0 2px 10px rgba(0,0,0,.45);transform:rotate(-2deg)}
+.hero-wordmark{margin-bottom:8px!important}
+
+.sticky-nav{position:sticky!important;top:0!important;z-index:120!important;background:rgba(31,9,4,.96)!important;border-bottom:1px solid rgba(230,173,84,.3)!important;box-shadow:0 8px 28px rgba(35,9,3,.2)!important;backdrop-filter:blur(14px)}
+.chips{display:flex!important;gap:8px!important;padding:9px 14px!important;overflow-x:auto!important;overscroll-behavior-x:contain!important;scrollbar-width:none!important}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:0 0 auto!important;color:#f8e7d2!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,220,170,.16)!important;border-radius:999px!important;white-space:nowrap!important;transition:transform .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease!important}
+.chips button.active{background:linear-gradient(135deg,#f0b95e,#c9792c)!important;color:#241006!important;border-color:#ffd98c!important;box-shadow:0 5px 18px rgba(219,143,49,.28)!important;font-weight:800!important;transform:translateY(-1px)}
+.menu-section{scroll-margin-top:72px}
+
+.menu-section{background:linear-gradient(180deg,rgba(255,250,244,.98),rgba(250,238,224,.72))!important}
+.section-head h2{color:#2b1209!important}
+.section-head>div>span{color:#9a592f!important;letter-spacing:2px!important}
+.card{border:1px solid rgba(105,43,17,.12)!important;background:linear-gradient(180deg,#fffdf9,#fff5e9)!important;box-shadow:0 10px 30px rgba(74,28,8,.08)!important;overflow:hidden}
+.card-image{background:#ead8c7!important}
+.card-image img{background:#ead8c7!important}
+.card .add,.add{background:linear-gradient(135deg,#c9361f,#8f1e10)!important;color:#fffdf8!important;border:1px solid rgba(255,220,180,.18)!important;box-shadow:0 8px 18px rgba(112,25,12,.24)!important;font-weight:800!important;text-shadow:0 1px 1px rgba(0,0,0,.22)!important;min-height:42px!important}
+.card .add svg,.add svg{stroke:#fffdf8!important}
+.card .add:hover,.add:hover{background:linear-gradient(135deg,#df482c,#a92312)!important;transform:translateY(-1px)}
+
+.hero-food-carousel{margin-top:8px!important}
+.hero-food-track{border:1px solid rgba(245,190,106,.35)!important;box-shadow:0 18px 55px rgba(0,0,0,.42)!important}
+.hero-food-slide:after{background:linear-gradient(180deg,rgba(25,5,2,.02),rgba(25,5,2,.48))!important}
+.hero-food-caption>span{color:#f2c979!important}
+.hero-food-dot.active{background:#f1b958!important}
+
+.discovery-strip{background:linear-gradient(135deg,#2b0c05,#5a1e0c)!important;color:#fff5e8!important;border-color:rgba(234,178,87,.24)!important}
+.discovery-strip h3,.discovery-strip strong{color:#fff7ec!important}
+
+.footer-brand,.footer-grid{color:#fff5e9}
+footer{background:linear-gradient(145deg,#1b0703,#421408)!important;border-top:1px solid rgba(230,173,84,.25)!important}
+
+@media(max-width:700px){
+  .hero-copy:after{font-size:24px;margin-top:5px}
+  .chips{padding-left:10px!important;padding-right:10px!important}
+  .chips button{padding:9px 13px!important;font-size:11px!important}
+  .menu-section{scroll-margin-top:67px}
+  .card .add,.add{min-height:40px!important;font-size:11px!important}
+}
