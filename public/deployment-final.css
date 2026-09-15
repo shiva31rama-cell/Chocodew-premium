@@ -1,53 +1,10 @@
-/* Final deployment guard: no blur, no horizontal clipping, stable phone layout. */
-html,body,#root,.app,main,footer{max-width:100%;min-width:0;overflow-x:clip}
-html{scroll-behavior:auto!important}
-*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-
-.hero,.hero-copy,.hero-search{max-width:100%;min-width:0}
-.hero-search{width:min(760px,100%);margin-inline:auto}
-.hero-search input{min-width:0;width:100%}
-
-.menu-section{width:100%;max-width:1180px;min-width:0;margin-inline:auto;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
-.grid{width:100%;min-width:0}
-.card,.card-info,.card-copy,.price{min-width:0}
-.card-image,.card-image img{max-width:100%}
-footer{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
-
-/* The old category strip is replaced by the floating rotary wheel. */
-.sticky-nav,.premium-nav-actions,.premium-dietary-row{display:none!important}
-
-/* No autonomous visual motion remains in the menu. */
+/* Final deployment guard: no blur, no clipping, stable compact-phone layout. */
+html,body,#root{max-width:100%;min-width:0;overflow-x:hidden!important}html{scroll-behavior:auto!important}*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.hero,.hero-copy,.hero-search{max-width:100%;min-width:0}.hero-search{width:min(760px,100%);margin-inline:auto}.hero-search input{width:100%;min-width:0}
+.menu-section{width:100%;max-width:1180px;min-width:0;margin-inline:auto}.grid{width:100%;min-width:0}.card,.card-info,.card-copy,.price{min-width:0}.card-image,.card-image img{max-width:100%}footer{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
+/* Old search, dietary filters and horizontal category strip are intentionally gone. */
+.sticky-nav,.premium-nav-actions,.premium-dietary-row,.hero-search{display:none!important}
 .hero-food-carousel{display:none!important}
-.hero-search:focus-within{transform:none!important}
 .card:hover,.chips button:hover,.like:hover,.add:hover,.primary:hover,.top:hover{transform:none!important}
-
-@media(max-width:700px){
-  .hero{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
-  .hero nav{width:100%;gap:8px}
-  .nav-actions{min-width:0;max-width:48vw}
-  .lang-switch{min-width:0}
-  .hero-wordmark{max-width:100%;overflow:visible}
-  .hero-copy>p{max-width:100%;overflow-wrap:anywhere}
-}
-
-@media(max-width:430px){
-  .grid{grid-template-columns:1fr!important;gap:12px!important}
-  .featured{grid-column:auto!important}
-  .featured .card-image{height:190px!important}
-  .card-image{height:170px!important}
-  .menu-section{padding-top:34px!important;padding-bottom:14px!important}
-  .section-head{min-width:0}
-  .section-head h2{font-size:28px!important;overflow-wrap:anywhere}
-  .section-head img{flex:none;width:56px!important;height:56px!important}
-  .card-info h3{font-size:13px!important}
-  .price{font-size:12px!important}
-  .add{min-height:42px!important}
-  .footer-grid{min-width:0}
-  .support-button{width:100%;max-width:100%;overflow-wrap:anywhere}
-}
-
-@media(min-width:431px) and (max-width:700px){
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-}
-
+@media(max-width:700px){.hero{padding-inline:max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right))}.hero nav{width:100%;gap:6px}.nav-actions{min-width:0;max-width:48vw}.lang-switch{min-width:0}.hero-copy>p{max-width:100%;overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
