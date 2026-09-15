@@ -5,36 +5,41 @@
     const sections = [...document.querySelectorAll('.menu-section')];
     if (!nav || !chips || !sections.length) return false;
 
-    const buttons = new Map([...chips.querySelectorAll('button')].map(button => [button.textContent?.trim(), button]));
-    let ticking = false;
-    let current = 'all';
+    const chipButtons = [...chips.querySelectorAll('button')];
+    chipButtons.forEach((button, index) => {
+      // React renders All first, then categories in the same order as sections.
+      button.dataset.categoryId = index === 0 ? 'all' : (sections[index - 1]?.id || '');
+    });
 
-    const setActive = (id) => {
-      const button = [...chips.querySelectorAll('button')].find(b => {
-        const target = b.getAttribute('data-category-id');
-        return target === id || (!target && id === 'all' && b.textContent?.trim().toLowerCase() === 'all');
-      });
-      chips.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === button));
-      if (button && button !== current) {
-        current = button;
+    let ticking = false;
+    let currentId = '';
+    let suppressUntil = 0;
+
+    const setActive = (id, center = true) => {
+      const button = chipButtons.find(b => b.dataset.categoryId === id) || chipButtons[0];
+      chipButtons.forEach(b => b.classList.toggle('active', b === button));
+      if (center && button && id !== currentId) {
         button.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
       }
+      currentId = id;
     };
 
-    chips.querySelectorAll('button').forEach(button => {
-      if (!button.dataset.categoryId) {
-        const label = button.textContent?.trim().toLowerCase() || '';
-        const match = sections.find(section => section.id && section.id.toLowerCase() === label.replace(/\s+/g, '-'));
-        if (match) button.dataset.categoryId = match.id;
-      }
+    chipButtons.forEach(button => {
       button.addEventListener('click', () => {
         const id = button.dataset.categoryId;
-        if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (!id || id === 'all') {
+          suppressUntil = performance.now() + 650;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        suppressUntil = performance.now() + 900;
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, { capture: true });
     });
 
     const update = () => {
       ticking = false;
+      if (performance.now() < suppressUntil) return;
       const offset = nav.getBoundingClientRect().bottom + 18;
       let active = 'all';
       for (const section of sections) {
