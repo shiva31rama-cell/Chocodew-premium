@@ -31,7 +31,8 @@
       const item = document.createElement('button');
       item.type = 'button';
       item.className = 'chef-pick';
-      item.innerHTML = `<img src="${image.src}" alt="" loading="lazy"><span class="chef-pick-copy"><strong>${name.textContent}</strong><small>${price.textContent}</small><em>${view} →</em></span>`;
+      const imageSrc = image.currentSrc || image.src || image.getAttribute('src') || '';
+      item.innerHTML = `<img src="${imageSrc}" alt="" loading="lazy"><span class="chef-pick-copy"><strong>${name.textContent}</strong><small>${price.textContent}</small><em>${view} →</em></span>`;
       item.addEventListener('click', () => {
         card.scrollIntoView({ behavior:'smooth', block:'center' });
         setTimeout(() => card.focus({ preventScroll:true }), 350);
@@ -44,9 +45,14 @@
   let tries = 0;
   const wait = () => { if (!build() && tries++ < 40) setTimeout(wait, 120); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wait); else wait();
-  new MutationObserver(() => {
-    const strip = q('.chef-picks');
-    if (strip && strip.dataset.refreshing === '1') return;
-    if (strip) { strip.dataset.refreshing = '1'; setTimeout(() => { build(); delete strip.dataset.refreshing; }, 40); }
-  }).observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
+
+  let refreshTimer = 0;
+  const scheduleBuild = () => {
+    window.clearTimeout(refreshTimer);
+    refreshTimer = window.setTimeout(() => build(), 350);
+  };
+  new MutationObserver((mutations) => {
+    const meaningful = mutations.some(m => m.type === 'attributes' || m.addedNodes.length || m.removedNodes.length);
+    if (meaningful) scheduleBuild();
+  }).observe(document.documentElement, { childList:true, subtree:true, attributes:true, attributeFilter:['lang','src','data-chocodew-image'] });
 })();
