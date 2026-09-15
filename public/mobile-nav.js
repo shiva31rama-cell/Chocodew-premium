@@ -39,10 +39,13 @@
     const langObserver = new MutationObserver(updateNavText);
     langObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
-    // React may create/replace the cart button after this script executes.
-    // Observe the body so the bottom badge always follows the live cart count.
-    const bodyObserver = new MutationObserver(updateBadge);
-    bodyObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+    // Watch only React's root, not the whole body. The badge itself lives outside
+    // #root, so changing its text cannot trigger this observer again.
+    const root = document.getElementById('root');
+    if (root) {
+      const rootObserver = new MutationObserver(updateBadge);
+      rootObserver.observe(root, { childList: true, subtree: true });
+    }
 
     updateNavText();
     updateBadge();
