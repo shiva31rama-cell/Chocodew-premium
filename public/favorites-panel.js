@@ -5,8 +5,8 @@
 
   function labels() {
     return lang() === 'te'
-      ? { title:'నా ఇష్టాలు', eyebrow:'మీకు నచ్చినవి', empty:'ఇంకా ఇష్టమైన డిష్‌లు లేవు', emptyCopy:'హార్ట్ గుర్తును నొక్కితే మీకు నచ్చిన డిష్‌లు ఇక్కడ కనిపిస్తాయి.', explore:'మెనూ చూడండి', picks:'మీ కోసం మా ఎంపికలు', add:'ఆర్డర్‌కి యాడ్', close:'మూసివేయండి' }
-      : { title:'My Favourites', eyebrow:'Your saved picks', empty:'No favourites yet', emptyCopy:'Tap the heart on any dish and your favourites will appear here.', explore:'Explore the menu', picks:'Popular picks for you', add:'Add to order', close:'Close' };
+      ? { title:'నా ఇష్టాలు', eyebrow:'మీకు నచ్చినవి', empty:'ఇంకా ఇష్టమైన డిష్‌లు లేవు', emptyCopy:'హార్ట్ గుర్తును నొక్కితే మీకు నచ్చిన డిష్‌లు ఇక్కడ కనిపిస్తాయి.', explore:'మెనూ చూడండి', picks:'మీ కోసం మా ఎంపికలు', add:'ఆర్డర్‌కి యాడ్', close:'మూసివేయండి', remove:'ఇష్టం నుంచి తొలగించండి' }
+      : { title:'My Favourites', eyebrow:'Your saved picks', empty:'No favourites yet', emptyCopy:'Tap the heart on any dish and your favourites will appear here.', explore:'Explore the menu', picks:'Popular picks for you', add:'Add to order', close:'Close', remove:'Remove from favourites' };
   }
 
   function getCards() { return qsa('.menu-section .card'); }
@@ -17,7 +17,31 @@
     clone.removeAttribute('tabindex');
     clone.removeAttribute('role');
     clone.style.cursor = 'default';
-    const like = qs('.like', clone); if (like) like.remove();
+
+    const imageWrap = qs('.card-image', clone);
+    const like = qs('.like', clone);
+    if (like) like.remove();
+
+    // Dedicated X/remove control sits over the image in My Favourites.
+    if (imageWrap && original) {
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'favourite-remove';
+      remove.setAttribute('aria-label', l.remove);
+      remove.setAttribute('title', l.remove);
+      remove.innerHTML = '<span aria-hidden="true">×</span>';
+      remove.addEventListener('click', e => {
+        e.stopPropagation();
+        const originalLike = qs('.like', original);
+        originalLike?.click();
+        clone.remove();
+        window.dispatchEvent(new CustomEvent('chocodew:favourite-changed'));
+        const panel = qs('.favourites-panel');
+        if (panel) setTimeout(() => render(panel), 0);
+      });
+      imageWrap.appendChild(remove);
+    }
+
     const add = qs('.add', clone);
     if (add) {
       add.textContent = '';
@@ -67,12 +91,16 @@
       </div>`;
 
     const grid = qs('.favourites-grid', panel);
-    selected.forEach(card => grid.appendChild(makeItem(card, card, l)));
+    selected.forEach(card => grid.appendChild(makeItem(card, favourites.includes(card) ? card : card, l)));
     qs('.favourites-close', panel)?.addEventListener('click', closePanel);
     qs('.favourites-backdrop', panel)?.addEventListener('click', closePanel);
     qs('.favourites-explore', panel)?.addEventListener('click', () => { closePanel(); document.querySelector('main')?.scrollIntoView({ behavior:'smooth', block:'start' }); });
   }
 
   window.addEventListener('chocodew:open-favourites', openPanel);
+  window.addEventListener('chocodew:favourite-changed', () => {
+    const panel = qs('.favourites-panel.open');
+    if (panel) render(panel);
+  });
   window.addEventListener('pageshow', () => { if (qs('.favourites-panel.open')) render(qs('.favourites-panel')); });
 })();
