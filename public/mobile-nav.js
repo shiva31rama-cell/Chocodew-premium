@@ -3,7 +3,7 @@
     home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9.2a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
     menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM15 4h4v16h-4zM10 7h4v2h-4zM10 15h4v2h-4z"/></svg>',
     order: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h14l-1.2 7.5a2 2 0 0 1-2 1.5H9a2 2 0 0 1-2-1.5L5 4H2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>',
-    heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.7c0 5-8.8 10.3-8.8 10.3S3.2 13.7 3.2 8.7A4.7 4.7 0 0 1 12 6.1a4.7 4.7 0 0 1 8.8 2.6Z"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.7c0 5-8.8 10.3-8.8 10.3S3.2 13.7 3.2 8.7a4.7 4.7 0 0 1 8.8-2.6 4.7 4.7 0 0 1 8.8 2.6Z"/></svg>',
     more: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
   };
 
@@ -13,17 +13,29 @@
   };
   const ACTIONS = ['home', 'menu', 'order', 'favourites', 'more'];
 
-  // A short lock prevents the section observer from immediately replacing a
-  // deliberate tap such as Order or Favourites with Menu while the page settles.
   let manualActiveUntil = 0;
+  let sectionObserver = null;
+  let sectionObserverReady = false;
 
   function createNav() {
-    if (document.querySelector('.mobile-bottom-nav')) return;
+    if (document.querySelector('.mobile-bottom-nav')) {
+      setupSectionObserver();
+      return;
+    }
+
     const nav = document.createElement('nav');
     nav.className = 'mobile-bottom-nav';
     nav.setAttribute('aria-label', 'Mobile navigation');
     nav.innerHTML = ACTIONS.map(action => {
-      const icon = action === 'home' ? ICONS.home : action === 'menu' ? ICONS.menu : action === 'order' ? ICONS.order : action === 'favourites' ? ICONS.heart : ICONS.more;
+      const icon = action === 'home'
+        ? ICONS.home
+        : action === 'menu'
+          ? ICONS.menu
+          : action === 'order'
+            ? ICONS.order
+            : action === 'favourites'
+              ? ICONS.heart
+              : ICONS.more;
       return `<button type="button" data-nav="${action}" class="${action === 'order' ? 'nav-order' : ''}" aria-label=""><span class="nav-icon">${icon}</span>${action === 'order' ? '<b class="nav-order-badge" hidden>0</b>' : ''}<span class="nav-label"></span></button>`;
     }).join('');
     document.body.appendChild(nav);
@@ -34,8 +46,6 @@
       const action = button.dataset.nav;
       if (!action) return;
 
-      // Keep the tapped destination visibly active while smooth scrolling,
-      // modal opening, or the cart drawer animation is taking place.
       manualActiveUntil = Date.now() + 900;
       setActive(action);
 
@@ -49,11 +59,12 @@
     const langObserver = new MutationObserver(updateNavText);
     langObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
-    // Watch only React's root, not the whole body. The badge itself lives outside
-    // #root, so changing its text cannot trigger this observer again.
     const root = document.getElementById('root');
     if (root) {
-      const rootObserver = new MutationObserver(updateBadge);
+      const rootObserver = new MutationObserver(() => {
+        updateBadge();
+        setupSectionObserver();
+      });
       rootObserver.observe(root, { childList: true, subtree: true });
     }
 
@@ -95,9 +106,12 @@
 
   function setupSectionObserver() {
     const sections = [...document.querySelectorAll('.menu-section')];
-    if (!sections.length || !('IntersectionObserver' in window)) return;
-    const observer = new IntersectionObserver(entries => {
-      // A user tap has priority over scroll-spy updates for a moment.
+    if (!sections.length || !('IntersectionObserver' in window)) return false;
+
+    if (sectionObserverReady) return true;
+    sectionObserverReady = true;
+
+    sectionObserver = new IntersectionObserver(entries => {
       if (Date.now() < manualActiveUntil) return;
 
       const visible = entries
@@ -108,7 +122,9 @@
       const footer = document.querySelector('footer');
       if (footer && footer.getBoundingClientRect().top < window.innerHeight * .55) setActive('more');
     }, { rootMargin: '-20% 0px -55% 0px', threshold: [0, .2, .5] });
-    sections.forEach(section => observer.observe(section));
+
+    sections.forEach(section => sectionObserver.observe(section));
+    return true;
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', createNav);
