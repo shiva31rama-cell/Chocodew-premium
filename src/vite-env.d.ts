@@ -1,6 +1,12 @@
 /// <reference types="vite/client" />
 
-/**
- * Vite client declarations make CSS and other asset side-effect imports
- * understood by TypeScript during `tsc -b` / editor diagnostics.
- */
+interface Window {
+  __CHOCODEW_SEARCH_CATALOG__?: Array<{
+    name: string;
+    price: string;
+    image: string;
+    categoryId: string;
+    categoryName: string;
+    aliases: string[];
+  }>;
+}
