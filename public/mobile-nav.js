@@ -69,6 +69,9 @@
       rootObserver.observe(root, { childList: true, subtree: true });
     }
 
+    window.addEventListener('storage', updateBadge);
+    window.addEventListener('chocodew:cart-changed', updateBadge);
+
     updateNavText();
     updateBadge();
     setActive('home');
@@ -89,9 +92,14 @@
   function updateBadge() {
     const badge = document.querySelector('.nav-order-badge');
     if (!badge) return;
-    const count = (document.querySelector('[data-nav="order"]')?.getAttribute('data-cart-count') || '0').trim();
-    const hidden = count === '0';
-    if (badge.textContent !== count) badge.textContent = count;
+    let count = 0;
+    try {
+      const cart = JSON.parse(localStorage.getItem('chocodew-cart') || '[]');
+      if (Array.isArray(cart)) count = cart.reduce((sum, item) => sum + (Number(item?.quantity) || 0), 0);
+    } catch {}
+    const text = String(count);
+    const hidden = count === 0;
+    if (badge.textContent !== text) badge.textContent = text;
     if (badge.hidden !== hidden) badge.hidden = hidden;
   }
 
