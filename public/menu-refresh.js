@@ -1,105 +1,488 @@
-(() => {
-  const LABELS = { en: { refresh: 'Refresh menu', search: 'Search menu', filter: 'Filter', all: 'All', veg: 'Veg', nonveg: 'Non-Veg' }, te: { refresh: 'మెనూ రిఫ్రెష్', search: 'మెనూలో వెతకండి', filter: 'ఫిల్టర్', all: 'అన్ని', veg: 'వెజ్', nonveg: 'నాన్-వెజ్' } };
-  const NON_VEG = /\b(chicken|mutton|fish|prawn|prawns|sea ?food|sausage|kabab|kabah|wings|poppers|strips|lolypop|lollipop|shawarma|egg|keema|meat|non[ -]?veg)\b/i;
-  let dietary = 'all';
-  let dietaryFrame = 0;
-  let mainObserver = null;
-  let lastLanguage = '';
+(function () {
+  "use strict";
 
-  function labels() { return document.documentElement.lang === 'te' ? LABELS.te : LABELS.en; }
+  /*
+   * Chocodew Premium menu controls
+   *
+   * Responsibilities:
+   * - Search action
+   * - Refresh action
+   * - Veg / Non-Veg / All filters
+   * - Menu-only controls
+   *
+   * No full-body MutationObserver.
+   * No continuous animation.
+   * No automatic page scrolling.
+   */
 
-  function makeButton(className, icon, aria, title) {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = className; b.setAttribute('aria-label', aria); b.title = title;
-    b.innerHTML = `<span aria-hidden="true">${icon}</span>`;
-    return b;
+  var initialized = false;
+  var currentFilter = "all";
+  var dietaryObserver = null;
+  var dietaryTimer = null;
+
+  var NON_VEG_PATTERN =
+    /\b(chicken|mutton|fish|prawn|prawns|egg|omelet|omelette|non.?veg|fried chicken|chicken burger|chicken sandwich|chicken sub|chicken wrap|chicken pizza)\b/i;
+
+  function getLanguage() {
+    return document.documentElement.lang === "te"
+      ? "te"
+      : "en";
   }
 
-  function applyDietary() {
-    dietaryFrame = 0;
-    document.querySelectorAll('.menu-section').forEach(section => {
-      let visible = 0;
-      section.querySelectorAll('.card').forEach(card => {
-        const name = card.querySelector('.card-info h3')?.textContent?.trim() || '';
-        const isNonVeg = NON_VEG.test(name);
-        const show = dietary === 'all' || (dietary === 'nonveg' ? isNonVeg : !isNonVeg);
-        card.hidden = !show;
-        if (show) visible++;
-      });
-      section.classList.toggle('dietary-empty', visible === 0);
+  function getStickyNav() {
+    return document.querySelector(".sticky-nav");
+  }
+
+  function getSearchInput() {
+    return (
+      document.querySelector(".hero-search input") ||
+      document.querySelector('input[type="search"]')
+    );
+  }
+
+  function getCards() {
+    return Array.prototype.slice.call(
+      document.querySelectorAll("main .menu-section .card")
+    );
+  }
+
+  function getCardText(card) {
+    if (!card) {
+      return "";
+    }
+
+    return (
+      (card.innerText || card.textContent || "") +
+      " " +
+      (card.getAttribute("aria-label") || "") +
+      " " +
+      (card.dataset.name || "")
+    );
+  }
+
+  function isNonVeg(card) {
+    return NON_VEG_PATTERN.test(getCardText(card));
+  }
+
+  function isVeg(card) {
+    return !isNonVeg(card);
+  }
+
+  function applyDietaryFilter() {
+    var cards = getCards();
+
+    cards.forEach(function (card) {
+      var shouldShow = true;
+
+      if (currentFilter === "veg") {
+        shouldShow = isVeg(card);
+      }
+
+      if (currentFilter === "nonveg") {
+        shouldShow = isNonVeg(card);
+      }
+
+      card.hidden = !shouldShow;
+
+      /*
+       * Keep accessibility state synchronized.
+       */
+      card.setAttribute(
+        "aria-hidden",
+        shouldShow ? "false" : "true"
+      );
     });
   }
 
-  function queueDietary() {
-    if (dietaryFrame) return;
-    dietaryFrame = window.requestAnimationFrame(applyDietary);
+  function queueDietaryFilter() {
+    if (dietaryTimer) {
+      return;
+    }
+
+    dietaryTimer = window.setTimeout(function () {
+      dietaryTimer = null;
+      applyDietaryFilter();
+    }, 80);
   }
 
-  function installMainObserver() {
-    const main = document.querySelector('main');
-    if (!main || mainObserver) return;
-    mainObserver = new MutationObserver(mutations => {
-      const menuChanged = mutations.some(mutation => {
-        if (mutation.type !== 'childList') return false;
-        const target = mutation.target instanceof Element ? mutation.target : null;
-        return Boolean(target?.closest('.menu-section') || [...mutation.addedNodes].some(node => node instanceof Element && (node.matches('.menu-section,.card') || node.querySelector('.menu-section,.card'))));
-      });
-      if (menuChanged) queueDietary();
+  function setFilter(filter) {
+    currentFilter = filter;
+
+    var buttons = document.querySelectorAll(
+      ".premium-dietary-row button"
+    );
+
+    Array.prototype.forEach.call(buttons, function (button) {
+      var active =
+        button.getAttribute("data-filter") === currentFilter;
+
+      button.classList.toggle("active", active);
+      button.setAttribute(
+        "aria-pressed",
+        active ? "true" : "false"
+      );
     });
-    mainObserver.observe(main, { childList: true, subtree: true });
+
+    applyDietaryFilter();
   }
 
-  function addControls() {
-    const nav = document.querySelector('.sticky-nav');
-    const chips = nav?.querySelector('.chips');
-    if (!nav || !chips) return false;
+  function createButton(label, icon, className) {
+    var button = document.createElement("button");
 
-    if (!nav.querySelector('.premium-nav-actions')) {
-      const actions = document.createElement('div'); actions.className = 'premium-nav-actions';
-      const search = makeButton('premium-nav-search', '⌕', labels().search, labels().search);
-      const refresh = makeButton('menu-refresh-control', '↻', labels().refresh, labels().refresh);
-      search.addEventListener('click', () => document.querySelector('.hero-search input')?.focus({ preventScroll: true }));
-      refresh.addEventListener('click', () => { refresh.setAttribute('aria-busy','true'); window.setTimeout(() => window.location.reload(), 120); });
-      actions.append(search, refresh); nav.appendChild(actions);
+    button.type = "button";
+    button.className = className || "";
+
+    if (icon) {
+      var iconSpan = document.createElement("span");
+      iconSpan.className = "premium-control-icon";
+      iconSpan.setAttribute("aria-hidden", "true");
+      iconSpan.textContent = icon;
+
+      button.appendChild(iconSpan);
     }
 
-    if (!nav.querySelector('.premium-dietary-row')) {
-      const row = document.createElement('div'); row.className = 'premium-dietary-row';
-      const title = document.createElement('span'); title.className = 'premium-filter-title';
-      const filterIcon = document.createElement('span'); filterIcon.className = 'premium-filter-icon'; filterIcon.textContent = '☷';
-      title.append(filterIcon, document.createTextNode(labels().filter));
-      const group = document.createElement('div'); group.className = 'premium-dietary-group';
-      const makeFilter = (key, icon, text) => {
-        const b = document.createElement('button');
-        b.type='button'; b.dataset.dietary=key;
-        b.innerHTML=`<span class="dietary-symbol" aria-hidden="true">${icon}</span><span class="dietary-text">${text}</span>`;
-        b.addEventListener('click', () => {
-          dietary = key;
-          group.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
-          queueDietary();
-        });
-        return b;
-      };
-      const all = makeFilter('all','✦',labels().all), veg = makeFilter('veg','◌',labels().veg), nonveg = makeFilter('nonveg','●',labels().nonveg);
-      all.classList.add('active'); group.append(all,veg,nonveg); row.append(title,group); nav.appendChild(row);
+    var textSpan = document.createElement("span");
+    textSpan.className = "premium-control-text";
+    textSpan.textContent = label;
+
+    button.appendChild(textSpan);
+
+    return button;
+  }
+
+  function createSearchControl() {
+    var button = createButton(
+      getLanguage() === "te" ? "వెతుకు" : "Search",
+      "⌕",
+      "premium-nav-action premium-search-action"
+    );
+
+    button.setAttribute(
+      "aria-label",
+      getLanguage() === "te"
+        ? "మెనూలో వెతకండి"
+        : "Search the menu"
+    );
+
+    button.addEventListener("click", function () {
+      var input = getSearchInput();
+
+      if (!input) {
+        return;
+      }
+
+      input.focus();
+
+      /*
+       * Do not scroll the page.
+       * Only focus the search input.
+       */
+      try {
+        input.select();
+      } catch (error) {
+        /* Selection is optional. */
+      }
+    });
+
+    return button;
+  }
+
+  function createRefreshControl() {
+    var button = createButton(
+      getLanguage() === "te" ? "రిఫ్రెష్" : "Refresh",
+      "↻",
+      "premium-nav-action premium-refresh-action"
+    );
+
+    button.setAttribute(
+      "aria-label",
+      getLanguage() === "te"
+        ? "మెనూను రిఫ్రెష్ చేయండి"
+        : "Refresh menu"
+    );
+
+    button.addEventListener("click", function () {
+      /*
+       * No spinning animation.
+       * Reload immediately so there is no perceived hanging.
+       */
+      window.location.reload();
+    });
+
+    return button;
+  }
+
+  function createDietaryControls() {
+    var row = document.createElement("div");
+
+    row.className = "premium-dietary-row";
+    row.setAttribute(
+      "aria-label",
+      getLanguage() === "te"
+        ? "ఆహార రకం ఫిల్టర్"
+        : "Dietary filters"
+    );
+
+    var filters = [
+      {
+        id: "all",
+        en: "All",
+        te: "అన్నీ",
+        icon: "•"
+      },
+      {
+        id: "veg",
+        en: "Veg",
+        te: "వెజ్",
+        icon: "◉"
+      },
+      {
+        id: "nonveg",
+        en: "Non-Veg",
+        te: "నాన్-వెజ్",
+        icon: "◆"
+      }
+    ];
+
+    filters.forEach(function (item) {
+      var button = createButton(
+        getLanguage() === "te" ? item.te : item.en,
+        item.icon,
+        "premium-dietary-button"
+      );
+
+      button.type = "button";
+      button.setAttribute("data-filter", item.id);
+      button.setAttribute("aria-pressed", "false");
+
+      button.addEventListener("click", function () {
+        setFilter(item.id);
+      });
+
+      row.appendChild(button);
+    });
+
+    return row;
+  }
+
+  function updateLanguageLabels() {
+    var lang = getLanguage();
+
+    var searchButton = document.querySelector(
+      ".premium-search-action"
+    );
+
+    var refreshButton = document.querySelector(
+      ".premium-refresh-action"
+    );
+
+    if (searchButton) {
+      var searchText = searchButton.querySelector(
+        ".premium-control-text"
+      );
+
+      if (searchText) {
+        searchText.textContent =
+          lang === "te" ? "వెతుకు" : "Search";
+      }
+
+      searchButton.setAttribute(
+        "aria-label",
+        lang === "te"
+          ? "మెనూలో వెతకండి"
+          : "Search the menu"
+      );
     }
-    updateLanguage(); queueDietary(); installMainObserver(); return true;
+
+    if (refreshButton) {
+      var refreshText = refreshButton.querySelector(
+        ".premium-control-text"
+      );
+
+      if (refreshText) {
+        refreshText.textContent =
+          lang === "te" ? "రిఫ్రెష్" : "Refresh";
+      }
+
+      refreshButton.setAttribute(
+        "aria-label",
+        lang === "te"
+          ? "మెనూను రిఫ్రెష్ చేయండి"
+          : "Refresh menu"
+      );
+    }
+
+    var dietaryButtons = document.querySelectorAll(
+      ".premium-dietary-row button"
+    );
+
+    Array.prototype.forEach.call(
+      dietaryButtons,
+      function (button) {
+        var filter = button.getAttribute("data-filter");
+
+        var labels = {
+          all: {
+            en: "All",
+            te: "అన్నీ"
+          },
+          veg: {
+            en: "Veg",
+            te: "వెజ్"
+          },
+          nonveg: {
+            en: "Non-Veg",
+            te: "నాన్-వెజ్"
+          }
+        };
+
+        if (!labels[filter]) {
+          return;
+        }
+
+        var text = button.querySelector(
+          ".premium-control-text"
+        );
+
+        if (text) {
+          text.textContent =
+            lang === "te"
+              ? labels[filter].te
+              : labels[filter].en;
+        }
+      }
+    );
   }
 
-  function updateLanguage() {
-    const current = document.documentElement.lang || 'en';
-    if (current === lastLanguage) return;
-    lastLanguage = current;
-    const l = labels();
-    const search = document.querySelector('.premium-nav-search'); if (search) { search.setAttribute('aria-label',l.search); search.title=l.search; }
-    const refresh = document.querySelector('.menu-refresh-control'); if (refresh) { refresh.setAttribute('aria-label',l.refresh); refresh.title=l.refresh; }
-    const filter = document.querySelector('.premium-filter-title'); if (filter) filter.lastChild.textContent = l.filter;
-    const texts = document.querySelectorAll('.premium-dietary-group .dietary-text');
-    if (texts.length >= 3) { texts[0].textContent=l.all; texts[1].textContent=l.veg; texts[2].textContent=l.nonveg; }
+  function setupScopedObserver() {
+    var main = document.querySelector("main");
+
+    if (!main) {
+      return;
+    }
+
+    if (dietaryObserver) {
+      dietaryObserver.disconnect();
+    }
+
+    dietaryObserver = new MutationObserver(function (mutations) {
+      var menuChanged = false;
+
+      mutations.forEach(function (mutation) {
+        if (mutation.type !== "childList") {
+          return;
+        }
+
+        var target = mutation.target;
+
+        if (
+          target &&
+          target.closest &&
+          target.closest(".menu-section")
+        ) {
+          menuChanged = true;
+        }
+
+        Array.prototype.forEach.call(
+          mutation.addedNodes || [],
+          function (node) {
+            if (
+              node.nodeType === 1 &&
+              node.closest &&
+              node.closest(".menu-section")
+            ) {
+              menuChanged = true;
+            }
+          }
+        );
+      });
+
+      if (menuChanged) {
+        queueDietaryFilter();
+      }
+    });
+
+    dietaryObserver.observe(main, {
+      childList: true,
+      subtree: true
+    });
   }
 
-  const languageObserver = new MutationObserver(() => { updateLanguage(); });
-  languageObserver.observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
-  const boot = () => addControls() || window.setTimeout(boot, 150);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  function createControls() {
+    var nav = getStickyNav();
+
+    if (!nav) {
+      return false;
+    }
+
+    /*
+     * Search + refresh action group.
+     */
+    if (!nav.querySelector(".premium-nav-actions")) {
+      var actions = document.createElement("div");
+
+      actions.className = "premium-nav-actions";
+
+      actions.appendChild(createSearchControl());
+      actions.appendChild(createRefreshControl());
+
+      nav.appendChild(actions);
+    }
+
+    /*
+     * Dietary filters.
+     */
+    if (!nav.querySelector(".premium-dietary-row")) {
+      nav.appendChild(createDietaryControls());
+    }
+
+    updateLanguageLabels();
+    setFilter(currentFilter);
+    setupScopedObserver();
+
+    return true;
+  }
+
+  function boot() {
+    if (createControls()) {
+      initialized = true;
+      return true;
+    }
+
+    return false;
+  }
+
+  /*
+   * React may render after this script.
+   */
+  var tries = 0;
+
+  var bootTimer = window.setInterval(function () {
+    tries += 1;
+
+    if (boot()) {
+      window.clearInterval(bootTimer);
+      return;
+    }
+
+    if (tries >= 40) {
+      window.clearInterval(bootTimer);
+    }
+  }, 250);
+
+  /*
+   * Language changes.
+   */
+  var languageObserver = new MutationObserver(function () {
+    if (!initialized) {
+      return;
+    }
+
+    updateLanguageLabels();
+  });
+
+  languageObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["lang"]
+  });
 })();
