@@ -91,3 +91,51 @@
     min-height:42px!important;
   }
 }
+
+/* Final add-to-order visibility: strong contrast on the cream menu cards. */
+.menu-section .add,
+.card .add,
+.add{
+  opacity:1!important;
+  visibility:visible!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  background:linear-gradient(135deg,#a9361f,#7d1f12)!important;
+  color:#fffaf3!important;
+  border:1px solid rgba(117,38,20,.28)!important;
+  box-shadow:0 5px 14px rgba(91,30,14,.16)!important;
+  font-weight:800!important;
+  text-shadow:0 1px 1px rgba(40,10,4,.18)!important;
+}
+.menu-section .add svg,
+.card .add svg,
+.add svg{
+  color:#fffaf3!important;
+  stroke:#fffaf3!important;
+  fill:none!important;
+  opacity:1!important;
+}
+.menu-section .add:hover,
+.card .add:hover,
+.add:hover{
+  background:linear-gradient(135deg,#b43d24,#8a2415)!important;
+  color:#fffaf3!important;
+}
+@media(max-width:700px){
+  .menu-section .add,
+  .card .add,
+  .add{
+    min-height:36px!important;
+    color:#fffaf3!important;
+    font-size:10px!important;
+  }
+}
+@media(max-width:360px){
+  .menu-section .add,
+  .card .add,
+  .add{
+    min-height:33px!important;
+    font-size:9px!important;
+  }
+}
