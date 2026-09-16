@@ -1,7 +1,6 @@
 (() => {
   'use strict';
 
-  /* One search-suggestion implementation. React publishes the complete catalog. */
   const getCatalog = () => {
     const catalog = window.__CHOCODEW_SEARCH_CATALOG__;
     return Array.isArray(catalog) ? catalog : [];
@@ -69,6 +68,7 @@
     loadStyles();
     input.dataset.searchSuggestionsReady = 'true';
     input.setAttribute('autocomplete', 'off');
+    input.setAttribute('aria-autocomplete', 'list');
 
     const container = input.closest('.hero-search') || input.parentElement;
     if (!container) return false;
@@ -80,14 +80,53 @@
     panel.hidden = true;
     container.appendChild(panel);
 
-    const close = () => {
+    let results = [];
+    let activeIndex = -1;
+
+    const close = ({ restoreInput = false } = {}) => {
       panel.hidden = true;
       panel.innerHTML = '';
+      results = [];
+      activeIndex = -1;
+      input.removeAttribute('aria-activedescendant');
+      if (restoreInput) input.focus();
+    };
+
+    const scrollToResult = index => {
+      const item = results[index];
+      if (!item) return;
+      const card = getLiveCard(item);
+      close();
+      if (!card) return;
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.classList.add('search-selected-card');
+      window.setTimeout(() => card.classList.remove('search-selected-card'), 1200);
+    };
+
+    const setActive = index => {
+      const buttons = [...panel.querySelectorAll('.search-suggestion')];
+      activeIndex = Math.max(-1, Math.min(index, buttons.length - 1));
+
+      buttons.forEach((button, buttonIndex) => {
+        const active = buttonIndex === activeIndex;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-selected', String(active));
+      });
+
+      if (activeIndex >= 0) {
+        const activeButton = buttons[activeIndex];
+        if (activeButton.id) input.setAttribute('aria-activedescendant', activeButton.id);
+        activeButton.scrollIntoView({ block: 'nearest' });
+      } else {
+        input.removeAttribute('aria-activedescendant');
+      }
     };
 
     const open = query => {
-      const results = findResults(query);
+      results = findResults(query);
       panel.innerHTML = '';
+      activeIndex = -1;
+      input.removeAttribute('aria-activedescendant');
 
       if (!results.length) {
         const empty = document.createElement('div');
@@ -95,14 +134,17 @@
         empty.textContent = 'No matching dishes found';
         panel.appendChild(empty);
         panel.hidden = false;
+        input.removeAttribute('aria-activedescendant');
         return;
       }
 
-      results.forEach(item => {
+      results.forEach((item, index) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'search-suggestion';
+        button.id = `chocodew-search-option-${index}`;
         button.setAttribute('role', 'option');
+        button.setAttribute('aria-selected', 'false');
 
         if (item.image) {
           const image = document.createElement('img');
@@ -110,11 +152,13 @@
           image.src = item.image;
           image.alt = '';
           image.loading = 'lazy';
+          image.addEventListener('error', () => image.remove(), { once: true });
           button.appendChild(image);
         }
 
         const content = document.createElement('span');
         content.className = 'search-suggestion-content';
+
         const name = document.createElement('span');
         name.className = 'search-suggestion-name';
         name.textContent = item.name;
@@ -141,14 +185,8 @@
         arrow.textContent = '›';
         button.appendChild(arrow);
 
-        button.addEventListener('click', () => {
-          const card = getLiveCard(item);
-          close();
-          if (!card) return;
-          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          card.classList.add('search-selected-card');
-          window.setTimeout(() => card.classList.remove('search-selected-card'), 1200);
-        });
+        button.addEventListener('mouseenter', () => setActive(index));
+        button.addEventListener('click', () => scrollToResult(index));
         panel.appendChild(button);
       });
 
@@ -162,12 +200,43 @@
     });
 
     input.addEventListener('keydown', event => {
-      if (event.key === 'Escape') close();
+      if (event.key === 'Escape') {
+        if (!panel.hidden) {
+          event.preventDefault();
+          close({ restoreInput: true });
+        }
+        return;
+      }
+
+      if (panel.hidden || !results.length) return;
+
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        setActive(activeIndex + 1 >= results.length ? 0 : activeIndex + 1);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        setActive(activeIndex - 1 < 0 ? results.length - 1 : activeIndex - 1);
+      } else if (event.key === 'Enter' && activeIndex >= 0) {
+        event.preventDefault();
+        scrollToResult(activeIndex);
+      } else if (event.key === 'Tab') {
+        close();
+      }
+    });
+
+    input.addEventListener('focus', () => {
+      const query = normalize(input.value);
+      if (query && panel.hidden) open(query);
     });
 
     document.addEventListener('click', event => {
       if (!container.contains(event.target)) close();
     }, true);
+
+    window.addEventListener('chocodew:search-catalog-updated', () => {
+      const query = normalize(input.value);
+      if (query && !panel.hidden) open(query);
+    });
 
     return true;
   };
