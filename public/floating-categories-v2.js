@@ -25,31 +25,36 @@
     shake:'<path d="M7 8h10l-1 13H8L7 8Z"/><path d="M8 4h8l1 4H7l1-4ZM10 4V2M14 4V2"/>'
   };
   let wheel=null, buttons=[], sections=[], activeIndex=0, hidden=false, raf=0, startY=0, moved=false;
-  const icon = id => `<svg viewBox="0 0 24 24" aria-hidden="true">${SVG[ICONS[id]]||SVG.fork}</svg>`;
-  const currentIndex = () => { const threshold=Math.min(innerHeight*.34,240)+20; let n=0; sections.forEach((s,i)=>{if(s.getBoundingClientRect().top<=threshold)n=i}); return n; };
-  const scrollToSection = index => { const s=sections[index]; if(s) window.scrollTo({top:Math.max(0,s.getBoundingClientRect().top+scrollY-6),behavior:'auto'}); };
-  const render = () => {
-    if(!wheel)return; const orbit=wheel.querySelector('.floating-category-orbit'); orbit.innerHTML=''; const count=buttons.length;
+  const icon=id=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SVG[ICONS[id]]||SVG.fork}</svg>`;
+  const currentIndex=()=>{const threshold=Math.min(innerHeight*.34,240)+20;let n=0;sections.forEach((s,i)=>{if(s.getBoundingClientRect().top<=threshold)n=i});return n;};
+  const scrollToSection=index=>{const s=sections[index];if(s)window.scrollTo({top:Math.max(0,s.getBoundingClientRect().top+scrollY-6),behavior:'auto'});};
+  const render=()=>{
+    if(!wheel)return;
+    const orbit=wheel.querySelector('.floating-category-orbit');orbit.replaceChildren();const count=buttons.length;
     for(let slot=-2;slot<=2;slot++){
-      const index=(activeIndex+slot+count)%count, item=buttons[index], b=document.createElement('button');
-      b.type='button'; b.className=`floating-category-button ${slot===0?'active':''}`; b.style.setProperty('--slot',slot); b.setAttribute('aria-label',item.label); b.title=item.label;
+      const index=(activeIndex+slot+count)%count,item=buttons[index],b=document.createElement('button');
+      b.type='button';b.className=`floating-category-button ${slot===0?'active':''}`;b.style.setProperty('--slot',slot);b.setAttribute('aria-label',item.label);b.title=item.label;
       b.innerHTML=`<span class="floating-category-icon">${icon(item.id)}</span><span class="floating-category-label">${item.label}</span>`;
-      b.addEventListener('click',()=>{if(moved){moved=false;return;}activeIndex=index;render();scrollToSection(index);}); orbit.appendChild(b);
+      b.addEventListener('click',()=>{if(moved){moved=false;return;}activeIndex=index;render();scrollToSection(index);});orbit.appendChild(b);
     }
   };
-  const setActiveFromScroll=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const next=currentIndex();if(next!==activeIndex){activeIndex=next;render();}})};
+  const setActiveFromScroll=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const next=currentIndex();if(next!==activeIndex){activeIndex=next;render();}});};
   const step=d=>{if(!buttons.length)return;activeIndex=(activeIndex+d+buttons.length)%buttons.length;render();scrollToSection(activeIndex);};
   const mount=()=>{
-    if(wheel)return true; const nav=document.querySelector('.sticky-nav'), source=[...(nav?.querySelectorAll('.chips button')||[])], sourceSections=[...document.querySelectorAll('.menu-section')]; if(!sourceSections.length)return false;
-    buttons=sourceSections.map((s,i)=>({id:s.id,label:(source[i+1]?.textContent||s.querySelector('h2')?.textContent||'').trim()})).filter(x=>x.id&&x.label); sections=buttons.map(x=>document.getElementById(x.id)).filter(Boolean); if(!buttons.length)return false;
-    nav?.remove(); wheel=document.createElement('nav'); wheel.className='floating-category-wheel'; wheel.setAttribute('aria-label','Menu categories');
-    wheel.innerHTML='<button class="floating-category-toggle" type="button" aria-label="Hide categories" title="Hide categories">‹</button><div class="floating-category-orbit"></div>'; document.body.appendChild(wheel);
-    wheel.querySelector('.floating-category-toggle').addEventListener('click',()=>{hidden=!hidden;wheel.classList.toggle('is-hidden',hidden);const t=wheel.querySelector('.floating-category-toggle');t.textContent=hidden?'›':'‹';t.setAttribute('aria-label',hidden?'Show categories':'Hide categories');});
-    wheel.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)<4)return;e.preventDefault();step(e.deltaY>0?1:-1)},{passive:false});
-    wheel.addEventListener('touchstart',e=>{startY=e.touches[0].clientY;moved=false},{passive:true});
-    wheel.addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientY-startY)>12)moved=true},{passive:true});
-    wheel.addEventListener('touchend',e=>{const dy=e.changedTouches[0].clientY-startY;if(Math.abs(dy)>18){e.preventDefault();step(dy<0?1:-1)}},{passive:false});
-    render(); addEventListener('scroll',setActiveFromScroll,{passive:true}); addEventListener('resize',setActiveFromScroll,{passive:true}); return true;
+    if(wheel)return true;
+    const nav=document.querySelector('.sticky-nav'),source=[...(nav?.querySelectorAll('.chips button')||[])],sourceSections=[...document.querySelectorAll('.menu-section')];
+    if(!sourceSections.length)return false;
+    buttons=sourceSections.map((s,i)=>({id:s.id,label:(source[i+1]?.textContent||s.querySelector('h2')?.textContent||'').trim()})).filter(x=>x.id&&x.label);
+    sections=buttons.map(x=>document.getElementById(x.id)).filter(Boolean);if(!buttons.length)return false;
+    nav?.remove();wheel=document.createElement('nav');wheel.className='floating-category-wheel';wheel.setAttribute('aria-label','Menu categories');
+    wheel.innerHTML='<button class="floating-category-toggle" type="button" aria-label="Hide categories" title="Hide categories">‹</button><div class="floating-category-orbit"></div>';document.body.appendChild(wheel);
+    const toggle=wheel.querySelector('.floating-category-toggle');
+    toggle.addEventListener('click',e=>{e.stopPropagation();hidden=!hidden;wheel.classList.toggle('is-hidden',hidden);toggle.textContent=hidden?'›':'‹';toggle.setAttribute('aria-label',hidden?'Show categories':'Hide categories');toggle.setAttribute('title',hidden?'Show categories':'Hide categories');});
+    wheel.addEventListener('wheel',e=>{if(hidden||Math.abs(e.deltaY)<4)return;e.preventDefault();step(e.deltaY>0?1:-1);},{passive:false});
+    wheel.addEventListener('touchstart',e=>{if(hidden)return;startY=e.touches[0].clientY;moved=false;},{passive:true});
+    wheel.addEventListener('touchmove',e=>{if(hidden)return;if(Math.abs(e.touches[0].clientY-startY)>12)moved=true;},{passive:true});
+    wheel.addEventListener('touchend',e=>{if(hidden)return;const dy=e.changedTouches[0].clientY-startY;if(Math.abs(dy)>18){e.preventDefault();step(dy<0?1:-1);}},{passive:false});
+    render();addEventListener('scroll',setActiveFromScroll,{passive:true});addEventListener('resize',setActiveFromScroll,{passive:true});return true;
   };
-  const boot=()=>mount()||setTimeout(boot,180); if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+  const boot=()=>mount()||setTimeout(boot,180);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
