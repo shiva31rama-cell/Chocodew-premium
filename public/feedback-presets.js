@@ -70,7 +70,7 @@
     }
   });
 
-  const observer = new MutationObserver(render);
-  observer.observe(document.body, { childList: true, subtree: true });
+  // Do not observe the entire body here. render() itself changes the preset box,
+  // which would recursively retrigger a body observer and freeze the page.
   window.setTimeout(render, 0);
 })();
