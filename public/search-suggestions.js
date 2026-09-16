@@ -1,45 +1,38 @@
 (() => {
   'use strict';
 
-  /*
-   * One search-suggestion implementation only.
-   * React publishes the complete menu catalog on window so search works
-   * across every category, including Telugu/transliterated names.
-   */
-
+  /* One search-suggestion implementation. React publishes the complete catalog. */
   const getCatalog = () => {
     const catalog = window.__CHOCODEW_SEARCH_CATALOG__;
     return Array.isArray(catalog) ? catalog : [];
   };
 
   const normalize = value =>
-    String(value || '')
-      .toLocaleLowerCase()
-      .replace(/\s+/g, ' ')
-      .trim();
+    String(value || '').toLocaleLowerCase().replace(/\s+/g, ' ').trim();
 
   const getInput = () =>
     document.querySelector('.hero-search input') ||
     document.querySelector('input[type="search"]');
 
+  const loadStyles = () => {
+    if (document.querySelector('link[data-chocodew-search-styles]')) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/search-suggestions.css';
+    link.dataset.chocodewSearchStyles = 'true';
+    document.head.appendChild(link);
+  };
+
   const getLiveCard = item => {
     if (!item) return null;
-
-    const section = item.categoryId
-      ? document.getElementById(item.categoryId)
-      : null;
-
+    const section = item.categoryId ? document.getElementById(item.categoryId) : null;
     const cards = section
       ? [...section.querySelectorAll('.card')]
       : [...document.querySelectorAll('main .menu-section .card')];
-
     const wanted = normalize(item.name);
-
     return cards.find(card => {
-      const name =
-        card.querySelector('.card-info h3')?.textContent ||
-        card.querySelector('h3')?.textContent ||
-        '';
+      const name = card.querySelector('.card-info h3')?.textContent ||
+        card.querySelector('h3')?.textContent || '';
       return normalize(name) === wanted;
     }) || null;
   };
@@ -48,7 +41,6 @@
     const name = normalize(item.name);
     const category = normalize(item.categoryName);
     const aliases = Array.isArray(item.aliases) ? item.aliases : [];
-
     if (name === query) return 100;
     if (name.startsWith(query)) return 90;
     if (name.includes(query)) return 80;
@@ -65,19 +57,16 @@
     getCatalog()
       .map(item => ({ item, score: score(item, query) }))
       .filter(entry => entry.score > 0)
-      .sort((a, b) =>
-        b.score - a.score ||
-        String(a.item.name).localeCompare(String(b.item.name))
-      )
+      .sort((a, b) => b.score - a.score || String(a.item.name).localeCompare(String(b.item.name)))
       .slice(0, 8)
       .map(entry => entry.item);
 
   const setup = () => {
     const input = getInput();
-    if (!input || input.dataset.searchSuggestionsReady === 'true') {
-      return Boolean(input);
-    }
+    if (!input) return false;
+    if (input.dataset.searchSuggestionsReady === 'true') return true;
 
+    loadStyles();
     input.dataset.searchSuggestionsReady = 'true';
     input.setAttribute('autocomplete', 'off');
 
@@ -126,7 +115,6 @@
 
         const content = document.createElement('span');
         content.className = 'search-suggestion-content';
-
         const name = document.createElement('span');
         name.className = 'search-suggestion-name';
         name.textContent = item.name;
@@ -138,7 +126,6 @@
           category.textContent = item.categoryName;
           content.appendChild(category);
         }
-
         button.appendChild(content);
 
         if (item.price) {
@@ -157,16 +144,11 @@
         button.addEventListener('click', () => {
           const card = getLiveCard(item);
           close();
-
           if (!card) return;
-
           card.scrollIntoView({ behavior: 'smooth', block: 'center' });
           card.classList.add('search-selected-card');
-          window.setTimeout(() => {
-            card.classList.remove('search-selected-card');
-          }, 1200);
+          window.setTimeout(() => card.classList.remove('search-selected-card'), 1200);
         });
-
         panel.appendChild(button);
       });
 
@@ -193,8 +175,6 @@
   let attempts = 0;
   const timer = window.setInterval(() => {
     attempts += 1;
-    if (setup() || attempts >= 40) {
-      window.clearInterval(timer);
-    }
+    if (setup() || attempts >= 40) window.clearInterval(timer);
   }, 250);
 })();
