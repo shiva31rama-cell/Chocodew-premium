@@ -3,7 +3,9 @@ html,body,#root{width:100%;max-width:100%;min-width:0;overflow-x:hidden!importan
 body{margin:0}
 img,svg,video{max-width:100%}
 .hero-wordmark{width:min(390px,78vw)!important;max-width:78vw!important;min-width:0!important;overflow:visible!important}
-.hero-search,.premium-nav-actions,.premium-dietary-row,.sticky-nav{display:none!important}
+/* Keep the primary search usable. Older revisions accidentally hid it globally. */
+.hero-search{display:flex!important;visibility:visible!important}
+.premium-nav-actions,.premium-dietary-row,.sticky-nav{display:none!important}
 .hero{min-height:0!important}
 @media(max-width:700px){
   .hero{min-height:420px!important;padding:10px 8px 22px!important}
