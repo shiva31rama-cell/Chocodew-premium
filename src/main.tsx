@@ -56,7 +56,43 @@ function App(){
   <footer><div className="footer-brand"><img src="/chocodew-brand.jpeg" alt="Chocodew the bakeshop"/><p>{lang==='te'?'మీ టేబుల్ వద్ద సులభమైన డిజిటల్ మెనూ అనుభవం.':'A simpler digital menu experience for your table.'}</p></div><div className="footer-grid"><div><span className="footer-label"><MapPin size={13}/>Address</span><p>{ADDRESS}</p><a href={MAP_URL} target="_blank" rel="noreferrer">{lang==='te'?'మ్యాప్‌లో చూడండి':'Open in Maps'} <span>↗</span></a></div><div><span className="footer-label"><Phone size={13}/>Contact</span><a href={`tel:${RESTAURANT_PHONE}`}>{RESTAURANT_PHONE}</a><a href={`mailto:${EMAIL}`}>{EMAIL}</a></div><div><span className="footer-label">Social</span><div className="socials"><a href={FACEBOOK_URL} target="_blank" rel="noreferrer" aria-label="Facebook"><Facebook size={17}/></a><a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram size={17}/></a></div></div></div><a className="support-button" href={`tel:${SUPPORT_PHONE}`}><Phone size={16}/><span>{lang==='te'?'సపోర్ట్‌కు కాల్ చేయండి':'Call Support'}</span><strong>{SUPPORT_PHONE}</strong></a></footer>
   <button className="top" type="button" onClick={()=>window.scrollTo({top:0,behavior:'auto'})} aria-label="Back to top"><ArrowUp size={18}/></button>
   {selected&&<div className="overlay" onClick={()=>setSelected(null)}><div className="detail" role="dialog" aria-modal="true" aria-labelledby="dish-title" onClick={event=>event.stopPropagation()}><button className="close" type="button" onClick={()=>setSelected(null)} aria-label="Close"><X size={18}/></button><img src={selected.item.image||categories.find(category=>category.id===selected.categoryId)?.image||''} alt={selected.item.name}/><div className="detail-copy"><span>{displayCategory({id:selected.categoryId,name:selected.categoryName},lang)}</span><h2 id="dish-title">{displayName(selected.item.name,lang)}</h2>{selected.item.note&&<p>{displayName(selected.item.note,lang)}</p>}<div className="detail-wait"><Clock3 size={14}/><span>{lang==='te'?'అంచనా తయారీ సమయం':'Expected preparation time'}:<strong>{WAIT_TIMES[selected.categoryId]||'10–15 min'}</strong></span></div>{getVariants(selected.item,selected.categoryId).length>1&&<div className="variant-picker"><label>{lang==='te'?'సైజ్ / ఆప్షన్ ఎంచుకోండి':'Choose size / option'}</label><div className="variant-options">{getVariants(selected.item,selected.categoryId).map((variant,index)=><button key={`${variant.label}-${variant.price}`} type="button" className={variantIndex===index?'selected':''} onClick={()=>setVariantIndex(index)}><span>{lang==='te'?transliterate(variant.label):variant.label}</span><strong>{money(variant.price)}</strong></button>)}</div></div>}<div className="detail-bottom"><strong>{money(getVariants(selected.item,selected.categoryId)[variantIndex]?.price||getVariants(selected.item,selected.categoryId)[0]?.price||0)}</strong><button className="primary" type="button" onClick={addSelected}><Plus size={16}/>{lang==='te'?'నా ఆర్డర్‌కి యాడ్ చేయండి':'Add to my order'}</button></div></div></div></div>}
-  {cartOpen&&<div className="overlay cart-overlay" onClick={()=>setCartOpen(false)}><div className="order-panel" role="dialog" aria-modal="true" aria-labelledby="order-title" onClick={event=>event.stopPropagation()}><div className="order-head"><div><span>YOUR TABLE LIST</span><h2 id="order-title">{lang==='te'?'నా ఆర్డర్':'My Order'}</h2></div><button className="close" type="button" onClick={()=>setCartOpen(false)} aria-label="Close"><X size={18}/></button></div>{cart.length?<><div className="order-items">{cart.map(row=><div className="order-row" key={row.key}><div className="order-item-copy"><strong>{displayName(row.item.name,lang)}</strong><small>{row.variant.label}{' · '}{money(row.variant.price)}</small></div><div className="qty" aria-label={`Quantity for ${row.item.name}`}><button type="button" onClick={()=>changeQuantity(row.key,-1)} aria-label="Decrease">−</button><b>{row.quantity}</b><button type="button" onClick={()=>changeQuantity(row.key,1)} aria-label="Increase">+</button></div><button className="remove" type="button" onClick={()=>removeCartItem(row.key)} aria-label="Remove item">×</button></div>)}</div><div className="order-total"><span>{lang==='te'?'మొత్తం':'Total'}</span><strong>{money(cartTotal)}</strong></div><div className="order-actions"><button className="secondary" type="button" onClick={()=>setWaiterView(true)}>{lang==='te'?'వెయిటర్ వ్యూ':'Show waiter view'}</button><button className="primary" type="button" onClick={()=>setCartOpen(false)}>{lang==='te'?'పూర్తయింది':'Done'}</button></div>{waiterView&&<div className="waiter-note">{lang==='te'?'ఆర్డర్ చేయడానికి ఈ లిస్ట్‌ను మీ వెయిటర్‌కు చూపించండి.':'Please show this list to your waiter to place the order.'}</div></>:<div className="empty-order"><ShoppingBag size={34}/><h3>{lang==='te'?'మీ ఆర్డర్ ఖాళీగా ఉంది':'Your order is empty'}</h3><p>{lang==='te'?'మెనూ నుండి డిష్‌లను జోడించండి.':'Add dishes from the menu and they will appear here.'}</p><button className="primary" type="button" onClick={()=>setCartOpen(false)}>{lang==='te'?'మెనూను చూడండి':'Browse menu'}</button></div>}</div></div>}
+  {cartOpen&&(
+   <div className="overlay cart-overlay" onClick={()=>setCartOpen(false)}>
+    <div className="order-panel" role="dialog" aria-modal="true" aria-labelledby="order-title" onClick={event=>event.stopPropagation()}>
+     <div className="order-head">
+      <div><span>YOUR TABLE LIST</span><h2 id="order-title">{lang==='te'?'నా ఆర్డర్':'My Order'}</h2></div>
+      <button className="close" type="button" onClick={()=>setCartOpen(false)} aria-label="Close"><X size={18}/></button>
+     </div>
+     {cart.length ? (
+      <div className="order-content">
+       <div className="order-items">
+        {cart.map(row=><div className="order-row" key={row.key}>
+         <div className="order-item-copy"><strong>{displayName(row.item.name,lang)}</strong><small>{row.variant.label}{' · '}{money(row.variant.price)}</small></div>
+         <div className="qty" aria-label={`Quantity for ${row.item.name}`}>
+          <button type="button" onClick={()=>changeQuantity(row.key,-1)} aria-label="Decrease">−</button>
+          <b>{row.quantity}</b>
+          <button type="button" onClick={()=>changeQuantity(row.key,1)} aria-label="Increase">+</button>
+         </div>
+         <button className="remove" type="button" onClick={()=>removeCartItem(row.key)} aria-label="Remove item">×</button>
+        </div>)}
+       </div>
+       <div className="order-total"><span>{lang==='te'?'మొత్తం':'Total'}</span><strong>{money(cartTotal)}</strong></div>
+       <div className="order-actions">
+        <button className="secondary" type="button" onClick={()=>setWaiterView(true)}>{lang==='te'?'వెయిటర్ వ్యూ':'Show waiter view'}</button>
+        <button className="primary" type="button" onClick={()=>setCartOpen(false)}>{lang==='te'?'పూర్తయింది':'Done'}</button>
+       </div>
+       {waiterView&&<div className="waiter-note">{lang==='te'?'ఆర్డర్ చేయడానికి ఈ లిస్ట్‌ను మీ వెయిటర్‌కు చూపించండి.':'Please show this list to your waiter to place the order.'}</div>}
+      </div>
+     ) : (
+      <div className="empty-order">
+       <ShoppingBag size={34}/><h3>{lang==='te'?'మీ ఆర్డర్ ఖాళీగా ఉంది':'Your order is empty'}</h3>
+       <p>{lang==='te'?'మెనూ నుండి డిష్‌లను జోడించండి.':'Add dishes from the menu and they will appear here.'}</p>
+       <button className="primary" type="button" onClick={()=>setCartOpen(false)}>{lang==='te'?'మెనూను చూడండి':'Browse menu'}</button>
+      </div>
+     )}
+    </div>
+   </div>
+  )}
  </div>;
 }
 const rootElement=document.getElementById('root');
