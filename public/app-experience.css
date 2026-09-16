@@ -1,8 +1,8 @@
 /* Chocodew Premium — richer app navigation and discovery layer */
-.favourites-panel{position:fixed;inset:0;z-index:90;pointer-events:none;opacity:0;transition:opacity .2s ease}
+.favourites-panel{position:fixed;inset:0;z-index:2000;pointer-events:none;opacity:0;transition:opacity .2s ease}
 .favourites-panel.open{pointer-events:auto;opacity:1}
 .favourites-backdrop{position:absolute;inset:0;background:rgba(25,8,3,.68);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.favourites-sheet{position:absolute;left:50%;bottom:0;width:min(760px,100%);max-height:min(88vh,760px);overflow:auto;transform:translate(-50%,105%);background:linear-gradient(180deg,#fffaf3,#f4e6d5);border:1px solid rgba(185,101,47,.18);border-radius:30px 30px 0 0;box-shadow:0 -28px 80px rgba(25,8,3,.32);padding:22px 18px calc(28px + env(safe-area-inset-bottom));transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.favourites-sheet{position:absolute;left:50%;bottom:0;width:min(760px,100%);max-height:min(88vh,760px);overflow:auto;transform:translate(-50%,105%);background:linear-gradient(180deg,#fffaf3,#f4e6d5);border:1px solid rgba(185,101,47,.18);border-radius:30px 30px 0 0;box-shadow:0 -28px 80px rgba(25,8,3,.32);padding:22px 18px calc(28px + env(safe-area-inset-bottom));transition:transform .28s cubic-bezier(.2,.8,.2,1);z-index:2001}
 .favourites-panel.open .favourites-sheet{transform:translate(-50%,0)}
 .favourites-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
 .favourites-head span{display:block;color:#b9652f;font-size:10px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}
@@ -45,3 +45,20 @@
 }
 @media(min-width:761px){.favourites-sheet{bottom:24px;border-radius:28px}}
 @media(prefers-reduced-motion:reduce){.favourites-panel,.favourites-sheet{transition:none}}
+
+/* Favourites modal isolation: page controls must disappear behind the open sheet. */
+body:has(.favourites-panel.open){overflow:hidden!important}
+body:has(.favourites-panel.open) .hero-search,
+body:has(.favourites-panel.open) .search-suggestions,
+body:has(.favourites-panel.open) .feedback-fab,
+body:has(.favourites-panel.open) .feedback-button,
+body:has(.favourites-panel.open) .top,
+body:has(.favourites-panel.open) .mobile-order-bar,
+body:has(.favourites-panel.open) .mobile-bottom-nav,
+body:has(.favourites-panel.open) .floating-category-wheel,
+body:has(.favourites-panel.open) .floating-category-nav,
+body:has(.favourites-panel.open) .sticky-nav,
+body:has(.favourites-panel.open) .chef-picks{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+@supports not selector(body:has(.favourites-panel.open)){
+  .favourites-panel{z-index:2000!important}
+}
