@@ -15,7 +15,7 @@
 
   let manualActiveUntil = 0;
   let sectionObserver = null;
-  let sectionObserverReady = false;
+  let observedSections = new Set();
 
   function createNav() {
     if (document.querySelector('.mobile-bottom-nav')) {
@@ -109,22 +109,34 @@
     const sections = [...document.querySelectorAll('.menu-section')];
     if (!sections.length || !('IntersectionObserver' in window)) return false;
 
-    if (sectionObserverReady) return true;
-    sectionObserverReady = true;
+    if (!sectionObserver) {
+      sectionObserver = new IntersectionObserver(entries => {
+        if (Date.now() < manualActiveUntil) return;
 
-    sectionObserver = new IntersectionObserver(entries => {
-      if (Date.now() < manualActiveUntil) return;
+        const visible = entries
+          .filter(entry => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) setActive('menu');
 
-      const visible = entries
-        .filter(entry => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (visible) setActive('menu');
+        const footer = document.querySelector('footer');
+        if (footer && footer.getBoundingClientRect().top < window.innerHeight * .55) setActive('more');
+      }, { rootMargin: '-20% 0px -55% 0px', threshold: [0, .2, .5] });
+    }
 
-      const footer = document.querySelector('footer');
-      if (footer && footer.getBoundingClientRect().top < window.innerHeight * .55) setActive('more');
-    }, { rootMargin: '-20% 0px -55% 0px', threshold: [0, .2, .5] });
+    const currentSections = new Set(sections);
+    observedSections.forEach(section => {
+      if (!currentSections.has(section)) {
+        sectionObserver.unobserve(section);
+        observedSections.delete(section);
+      }
+    });
 
-    sections.forEach(section => sectionObserver.observe(section));
+    sections.forEach(section => {
+      if (!observedSections.has(section)) {
+        sectionObserver.observe(section);
+        observedSections.add(section);
+      }
+    });
     return true;
   }
 
