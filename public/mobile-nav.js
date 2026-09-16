@@ -53,7 +53,7 @@
       if (action === 'home') window.scrollTo({ top: 0, behavior: 'smooth' });
       if (action === 'menu') document.querySelector('main')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       if (action === 'more') document.querySelector('footer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      if (action === 'order') document.querySelector('.cart-pill')?.click();
+      if (action === 'order') window.dispatchEvent(new CustomEvent('chocodew:open-order'));
       if (action === 'favourites') window.dispatchEvent(new CustomEvent('chocodew:open-favourites'));
     });
 
@@ -88,9 +88,8 @@
 
   function updateBadge() {
     const badge = document.querySelector('.nav-order-badge');
-    const cartButton = document.querySelector('.cart-pill');
     if (!badge) return;
-    const count = cartButton?.querySelector('b')?.textContent?.trim() || '0';
+    const count = (document.querySelector('[data-nav="order"]')?.getAttribute('data-cart-count') || '0').trim();
     const hidden = count === '0';
     if (badge.textContent !== count) badge.textContent = count;
     if (badge.hidden !== hidden) badge.hidden = hidden;
