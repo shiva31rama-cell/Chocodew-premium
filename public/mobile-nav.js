@@ -13,6 +13,10 @@
   };
   const ACTIONS = ['home', 'menu', 'order', 'favourites', 'more'];
 
+  // A short lock prevents the section observer from immediately replacing a
+  // deliberate tap such as Order or Favourites with Menu while the page settles.
+  let manualActiveUntil = 0;
+
   function createNav() {
     if (document.querySelector('.mobile-bottom-nav')) return;
     const nav = document.createElement('nav');
@@ -28,12 +32,18 @@
       const button = event.target.closest('button[data-nav]');
       if (!button) return;
       const action = button.dataset.nav;
+      if (!action) return;
+
+      // Keep the tapped destination visibly active while smooth scrolling,
+      // modal opening, or the cart drawer animation is taking place.
+      manualActiveUntil = Date.now() + 900;
+      setActive(action);
+
       if (action === 'home') window.scrollTo({ top: 0, behavior: 'smooth' });
       if (action === 'menu') document.querySelector('main')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       if (action === 'more') document.querySelector('footer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       if (action === 'order') document.querySelector('.cart-pill')?.click();
       if (action === 'favourites') window.dispatchEvent(new CustomEvent('chocodew:open-favourites'));
-      setActive(action);
     });
 
     const langObserver = new MutationObserver(updateNavText);
@@ -58,6 +68,7 @@
     document.querySelectorAll('.mobile-bottom-nav [data-nav]').forEach(button => {
       const key = button.dataset.nav;
       const label = button.querySelector('.nav-label');
+      if (!key || !LABELS[lang][key]) return;
       if (label) label.textContent = LABELS[lang][key];
       button.setAttribute('aria-label', LABELS[lang][key]);
     });
@@ -77,7 +88,8 @@
     document.querySelectorAll('.mobile-bottom-nav [data-nav]').forEach(button => {
       const active = button.dataset.nav === action;
       button.classList.toggle('active', active);
-      if (active) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
+      if (active) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
     });
   }
 
@@ -85,8 +97,14 @@
     const sections = [...document.querySelectorAll('.menu-section')];
     if (!sections.length || !('IntersectionObserver' in window)) return;
     const observer = new IntersectionObserver(entries => {
-      const visible = entries.filter(entry => entry.isIntersecting).sort((a,b) => b.intersectionRatio - a.intersectionRatio)[0];
+      // A user tap has priority over scroll-spy updates for a moment.
+      if (Date.now() < manualActiveUntil) return;
+
+      const visible = entries
+        .filter(entry => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
       if (visible) setActive('menu');
+
       const footer = document.querySelector('footer');
       if (footer && footer.getBoundingClientRect().top < window.innerHeight * .55) setActive('more');
     }, { rootMargin: '-20% 0px -55% 0px', threshold: [0, .2, .5] });
