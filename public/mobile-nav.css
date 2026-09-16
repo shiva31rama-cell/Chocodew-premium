@@ -1,8 +1,8 @@
 /* Chocodew Premium — app-like mobile navigation */
 .mobile-bottom-nav{display:none}
 
-/* Keep the top-right My Order control clean: the quantity badge belongs only to the bottom navigation. */
-.hero .cart-pill > b{display:none!important}
+/* The top-right order control is intentionally removed. Ordering remains available from the bottom My Order navigation. */
+.hero .cart-pill{display:none!important}
 
 .skip-link{
   position:fixed;
@@ -23,6 +23,32 @@
 
 @media (max-width:760px){
   body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+
+  /* With the order button removed, keep the language control clean and right-aligned. */
+  .hero .nav-actions{
+    margin-left:auto!important;
+    min-width:0!important;
+    max-width:none!important;
+    gap:0!important;
+  }
+  .hero .lang-switch{
+    width:128px!important;
+    min-width:128px!important;
+    height:42px!important;
+    padding:0 11px!important;
+    justify-content:center!important;
+    gap:6px!important;
+    white-space:nowrap!important;
+  }
+  .hero .lang-switch span:last-of-type{
+    font-size:0!important;
+  }
+  .hero .lang-switch span:last-of-type::after{
+    content:'T';
+    font-size:12px!important;
+    font-weight:800!important;
+  }
+
   .mobile-bottom-nav{
     position:fixed;
     left:8px;
