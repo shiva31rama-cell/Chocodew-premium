@@ -1,112 +1,110 @@
-(() => {
+(function () {
+  "use strict";
+
   /*
-   * Chocodew Premium - Category Scroll Spy
+   * Chocodew Premium
+   * Category navigation controller
    *
    * Responsibilities:
-   * 1. Keep the category rail synchronized with the visible section.
-   * 2. Never automatically scroll the page.
-   * 3. Never repeatedly scroll the category rail.
-   * 4. Allow normal horizontal touch/swipe interaction.
-   * 5. Category clicks are explicit user actions.
+   * 1. Keep category navigation associated with the menu only.
+   * 2. Detect the menu section currently visible.
+   * 3. Update the active category pill.
+   * 4. Allow manual horizontal swipe/scroll.
+   * 5. Never force vertical page scrolling automatically.
+   * 6. Never continuously animate the category rail.
    */
 
-  const INIT_DELAY = 150;
+  var booted = false;
+  var observer = null;
+  var sections = [];
+  var buttons = [];
+  var lastActiveIndex = -1;
 
-  const init = () => {
-    const nav = document.querySelector('.sticky-nav');
-    const chips = nav?.querySelector('.chips');
-    const sections = [...document.querySelectorAll('.menu-section')];
+  function getMenuNav() {
+    return document.querySelector(".sticky-nav");
+  }
 
-    if (!nav || !chips || !sections.length) {
-      return false;
+  function getCategoryRail() {
+    var nav = getMenuNav();
+
+    if (!nav) {
+      return null;
     }
 
-    const buttons = [...chips.querySelectorAll('button')];
+    return (
+      nav.querySelector(".chips") ||
+      nav.querySelector(".category-rail") ||
+      nav.querySelector(".category-nav")
+    );
+  }
 
-    if (!buttons.length) {
-      return false;
+  function getMenuSections() {
+    return Array.prototype.slice.call(
+      document.querySelectorAll("main .menu-section")
+    );
+  }
+
+  function getButtons() {
+    var rail = getCategoryRail();
+
+    if (!rail) {
+      return [];
     }
 
-    /*
-     * Connect every category button to its real section.
-     */
-    buttons.forEach((button, index) => {
-      const section = sections[index - 1];
+    return Array.prototype.slice.call(
+      rail.querySelectorAll("button")
+    );
+  }
 
-      button.dataset.categoryId =
-        index === 0
-          ? 'all'
-          : (section?.id || '');
+  function getSectionId(button) {
+    if (!button) {
+      return "";
+    }
+
+    return (
+      button.getAttribute("data-target") ||
+      button.getAttribute("data-section") ||
+      button.getAttribute("data-category") ||
+      button.getAttribute("aria-controls") ||
+      ""
+    )
+      .replace(/^#/, "")
+      .trim();
+  }
+
+  function findSectionForButton(button) {
+    var id = getSectionId(button);
+
+    if (!id) {
+      return null;
+    }
+
+    return document.getElementById(id);
+  }
+
+  function setActive(index) {
+    if (index < 0 || index >= buttons.length) {
+      return;
+    }
+
+    if (index === lastActiveIndex) {
+      return;
+    }
+
+    lastActiveIndex = index;
+
+    buttons.forEach(function (button, buttonIndex) {
+      var active = buttonIndex === index;
+
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-current", active ? "true" : "false");
     });
 
-    let activeId = '';
-    let animationFrame = 0;
-
     /*
-     * This flag only protects the horizontal category rail.
-     * It does NOT block normal page scrolling.
-     */
-    let userInteractingWithRail = false;
-
-    let interactionTimer = 0;
-
-    const beginRailInteraction = () => {
-      userInteractingWithRail = true;
-      window.clearTimeout(interactionTimer);
-    };
-
-    const endRailInteraction = () => {
-      window.clearTimeout(interactionTimer);
-
-      interactionTimer = window.setTimeout(() => {
-        userInteractingWithRail = false;
-      }, 250);
-    };
-
-    /*
-     * Do not use passive:false here.
-     * We are not preventing the user's normal page scroll.
-     */
-    chips.addEventListener(
-      'pointerdown',
-      beginRailInteraction,
-      { passive: true }
-    );
-
-    chips.addEventListener(
-      'pointerup',
-      endRailInteraction,
-      { passive: true }
-    );
-
-    chips.addEventListener(
-      'pointercancel',
-      endRailInteraction,
-      { passive: true }
-    );
-
-    chips.addEventListener(
-      'touchstart',
-      beginRailInteraction,
-      { passive: true }
-    );
-
-    chips.addEventListener(
-      'touchend',
-      endRailInteraction,
-      { passive: true }
-    );
-
-    chips.addEventListener(
-      'touchcancel',
-      endRailInteraction,
-      { passive: true }
-    );
-
-    /*
-     * Move the active pill into view.
+     * Only move the horizontal category rail.
      *
      * IMPORTANT:
+     * behavior is "auto",     * IMPORTANT:
      * This uses immediate scroll instead of smooth scrolling.
      * Therefore the active-pill synchronization cannot create
      * continuous animation or jitter.
