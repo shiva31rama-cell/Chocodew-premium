@@ -22,7 +22,6 @@
     const like = qs('.like', clone);
     if (like) like.remove();
 
-    // Only saved favourites get the remove control. Popular fallback picks do not.
     if (imageWrap && original && isFavourite) {
       const remove = document.createElement('button');
       remove.type = 'button';
@@ -50,6 +49,13 @@
     return clone;
   }
 
+  function prepareMenuForFavourites() {
+    // Keep the hidden React category rail as the single source of truth.
+    // Selecting All makes every category mount before favourites are collected.
+    const allButton = qs('.sticky-nav [data-category-id="all"]');
+    if (allButton && !allButton.classList.contains('active')) allButton.click();
+  }
+
   function openPanel() {
     let panel = qs('.favourites-panel');
     if (!panel) {
@@ -59,8 +65,12 @@
       panel.setAttribute('aria-modal', 'true');
       document.body.appendChild(panel);
     }
-    render(panel);
-    requestAnimationFrame(() => panel.classList.add('open'));
+    prepareMenuForFavourites();
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!panel.isConnected) return;
+      render(panel);
+      requestAnimationFrame(() => panel.classList.add('open'));
+    }));
   }
 
   function closePanel() {
