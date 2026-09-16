@@ -1,0 +1,13 @@
+/* Chocodew wordmark: remove the JPEG's dark rectangular background visually. Keep only the artwork over the existing hero/footer surface. */
+.hero-copy .hero-wordmark,
+.hero-copy .hero-wordmark img,
+.footer-brand,
+.footer-brand img{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.hero-copy .hero-wordmark img,
+.footer-brand img{
+  mix-blend-mode:lighten!important;
+}
