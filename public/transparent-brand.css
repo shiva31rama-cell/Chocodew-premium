@@ -27,4 +27,5 @@
   box-shadow:none!important;
   border-radius:0!important;
   mix-blend-mode:screen!important;
+  filter:url('/chocodew-transparent-filter.svg#remove-black')!important;
 }
