@@ -16,6 +16,7 @@
   let manualActiveUntil = 0;
   let sectionObserver = null;
   let observedSections = new Set();
+  let storagePatched = false;
 
   function createNav() {
     if (document.querySelector('.mobile-bottom-nav')) {
@@ -71,6 +72,15 @@
 
     window.addEventListener('storage', updateBadge);
     window.addEventListener('chocodew:cart-changed', updateBadge);
+
+    if (!storagePatched) {
+      const originalSetItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = function(key, value) {
+        originalSetItem.call(this, key, value);
+        if (key === 'chocodew-cart') updateBadge();
+      };
+      storagePatched = true;
+    }
 
     updateNavText();
     updateBadge();
