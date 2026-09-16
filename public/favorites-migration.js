@@ -1,6 +1,7 @@
 (() => {
   const STORAGE_KEY = 'chocodew-favourites';
-  const migratedKey = 'chocodew-favourites-v2-migrated';
+  const MIGRATED_KEY = 'chocodew-favourites-v2-migrated';
+  const MAX_ATTEMPTS = 30;
 
   const slugify = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
@@ -20,22 +21,28 @@
     } catch {}
   };
 
-  const migrate = () => {
+  const migrate = (attempt = 0) => {
     try {
-      if (localStorage.getItem(migratedKey) === '1') return;
+      if (localStorage.getItem(MIGRATED_KEY) === '1') return;
     } catch {}
 
     const current = read();
     const legacy = current.filter(value => !value.includes(':'));
     if (!legacy.length) {
-      try { localStorage.setItem(migratedKey, '1'); } catch {}
+      try { localStorage.setItem(MIGRATED_KEY, '1'); } catch {}
+      return;
+    }
+
+    const sections = document.querySelectorAll('.menu-section');
+    if (!sections.length) {
+      if (attempt < MAX_ATTEMPTS) window.setTimeout(() => migrate(attempt + 1), 100);
       return;
     }
 
     const migrated = current.filter(value => value.includes(':'));
     const matches = new Map();
 
-    document.querySelectorAll('.menu-section').forEach(section => {
+    sections.forEach(section => {
       const categoryId = section.id;
       if (!categoryId) return;
       section.querySelectorAll('.card').forEach(card => {
@@ -59,11 +66,11 @@
     });
 
     write(migrated);
-    try { localStorage.setItem(migratedKey, '1'); } catch {}
+    try { localStorage.setItem(MIGRATED_KEY, '1'); } catch {}
   };
 
   const scheduleMigration = () => {
-    window.requestAnimationFrame(() => window.requestAnimationFrame(migrate));
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => migrate()));
   };
 
   if (document.readyState === 'loading') {
