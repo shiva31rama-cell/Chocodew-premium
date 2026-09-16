@@ -1,6 +1,8 @@
 (() => {
-  // Startup guard: never leave a failed React mount looking like a mysterious
-  // white page. React mounts asynchronously because Vite serves the module.
+  // Startup guard: show a useful recovery screen only after a realistic module-load window.
+  // A short timeout can flash an error on slower phones or first-time Vite loads.
+  const STARTUP_TIMEOUT = 8000;
+
   const showStartupError = (reason = 'The menu could not start.') => {
     const root = document.getElementById('root');
     if (!root || root.childElementCount > 0) return;
@@ -26,5 +28,5 @@
 
   window.addEventListener('error', () => window.setTimeout(checkMount, 120));
   window.addEventListener('unhandledrejection', () => window.setTimeout(checkMount, 120));
-  window.setTimeout(checkMount, 3500);
+  window.setTimeout(checkMount, STARTUP_TIMEOUT);
 })();
