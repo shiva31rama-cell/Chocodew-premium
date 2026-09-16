@@ -1,6 +1,9 @@
 /* Chocodew Premium — app-like mobile navigation */
 .mobile-bottom-nav{display:none}
 
+/* Keep the top-right My Order control clean: the quantity badge belongs only to the bottom navigation. */
+.hero .cart-pill > b{display:none!important}
+
 .skip-link{
   position:fixed;
   left:12px;
