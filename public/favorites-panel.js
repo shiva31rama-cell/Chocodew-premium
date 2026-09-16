@@ -31,10 +31,9 @@
       remove.innerHTML = '<span aria-hidden="true">×</span>';
       remove.addEventListener('click', e => {
         e.stopPropagation();
-        const originalLike = qs('.like', original);
-        originalLike?.click();
+        qs('.like', original)?.click();
         clone.remove();
-        window.dispatchEvent(new CustomEvent('chocodew:favourite-changed'));
+        // React owns the source of truth and will refresh this panel after persistence.
       });
       imageWrap.appendChild(remove);
     }
@@ -50,7 +49,7 @@
   }
 
   function prepareMenuForFavourites() {
-    // Keep the hidden React category rail as the single source of truth.
+    // The floating category wheel hides the legacy nav visually but keeps it in the DOM.
     // Selecting All makes every category mount before favourites are collected.
     const allButton = qs('.sticky-nav [data-category-id="all"]');
     if (allButton && !allButton.classList.contains('active')) allButton.click();
