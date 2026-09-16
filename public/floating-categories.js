@@ -6,12 +6,12 @@
     mocktails:'🍹', beverages:'☕', 'stone-base':'🥤'
   };
   let mounted=false, raf=0, activeIndex=0, buttons=[], sections=[], wheel=null;
-  let hidden=false, touchStartY=0, touchMoved=false;
+  let hidden=false, touchStartY=0, touchMoved=false, menuVisible=false;
 
   function mount(){
     const nav=document.querySelector('.sticky-nav');
     const sourceButtons=nav?[...nav.querySelectorAll('.chips button')]:[];
-    const sourceSections=[...document.querySelectorAll('.menu-section')];
+    const sourceSections=[...document.querySelectorAll('main .menu-section, .menu-section')];
     if(!sourceSections.length) return false;
     if(mounted) return true;
     buttons=sourceSections.map((section,index)=>({
@@ -29,7 +29,8 @@
     wheel.innerHTML='<button class="floating-category-toggle" type="button" aria-label="Hide categories" title="Hide categories">‹</button><div class="floating-category-orbit"></div>';
     document.body.appendChild(wheel);
     wheel.querySelector('.floating-category-toggle').addEventListener('click',()=>{
-      hidden=!hidden; wheel.classList.toggle('is-hidden',hidden);
+      hidden=!hidden;
+      wheel.classList.toggle('is-hidden',hidden);
       wheel.querySelector('.floating-category-toggle').textContent=hidden?'›':'‹';
       wheel.querySelector('.floating-category-toggle').setAttribute('aria-label',hidden?'Show categories':'Hide categories');
     });
@@ -42,6 +43,7 @@
     window.addEventListener('resize',schedule,{passive:true});
     schedule(); mounted=true; return true;
   }
+
   function step(delta){
     if(!buttons.length)return;
     activeIndex=(activeIndex+delta+buttons.length)%buttons.length;
@@ -49,10 +51,33 @@
     const target=document.getElementById(buttons[activeIndex].id);
     if(target) window.scrollTo({top:Math.max(0,target.getBoundingClientRect().top+window.scrollY-8),behavior:'auto'});
   }
+
+  function updateMenuVisibility(){
+    if(!wheel || !sections.length)return;
+    const viewportHeight=window.innerHeight||document.documentElement.clientHeight;
+    const nextVisible=sections.some(section=>{
+      if(!section || section.hidden)return false;
+      const rect=section.getBoundingClientRect();
+      return rect.top < viewportHeight * 0.82 && rect.bottom > viewportHeight * 0.18;
+    });
+
+    if(nextVisible!==menuVisible){
+      menuVisible=nextVisible;
+      wheel.classList.toggle('is-menu-visible',menuVisible);
+      if(!menuVisible){
+        hidden=false;
+        wheel.classList.remove('is-hidden');
+        const toggle=wheel.querySelector('.floating-category-toggle');
+        if(toggle){toggle.textContent='‹';toggle.setAttribute('aria-label','Hide categories');}
+      }
+    }
+  }
+
   function currentIndex(){
     const threshold=Math.min(window.innerHeight*.34,260)+24; let next=0;
     sections.forEach((section,index)=>{if(section.getBoundingClientRect().top<=threshold) next=index;}); return next;
   }
+
   function render(){
     if(!wheel)return;
     const orbit=wheel.querySelector('.floating-category-orbit'); orbit.innerHTML='';
@@ -67,9 +92,21 @@
       button.addEventListener('click',()=>{if(touchMoved){touchMoved=false;return;} if(!target)return;activeIndex=index;render();window.scrollTo({top:Math.max(0,target.getBoundingClientRect().top+window.scrollY-8),behavior:'auto'});});
       orbit.appendChild(button);
     }
-    wheel.classList.toggle('is-near-top',window.scrollY<100); wheel.classList.toggle('is-at-footer',window.scrollY+window.innerHeight>document.documentElement.scrollHeight-360);
+    wheel.classList.toggle('is-at-footer',window.scrollY+window.innerHeight>document.documentElement.scrollHeight-360);
+    updateMenuVisibility();
   }
-  function schedule(){if(raf)return;raf=window.requestAnimationFrame(()=>{raf=0;const next=currentIndex();if(next!==activeIndex){activeIndex=next;render();}else if(wheel){wheel.classList.toggle('is-near-top',window.scrollY<100);wheel.classList.toggle('is-at-footer',window.scrollY+window.innerHeight>document.documentElement.scrollHeight-360);}});}
+
+  function schedule(){
+    if(raf)return;
+    raf=window.requestAnimationFrame(()=>{
+      raf=0;
+      updateMenuVisibility();
+      if(!menuVisible)return;
+      const next=currentIndex();
+      if(next!==activeIndex){activeIndex=next;render();}
+    });
+  }
+
   const boot=()=>mount()||window.setTimeout(boot,180);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
