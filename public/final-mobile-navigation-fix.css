@@ -1,0 +1,313 @@
+/* =========================================================
+   CHOCODEW FINAL MOBILE NAVIGATION FIX
+   ========================================================= */
+
+/*
+ * PAGE SCROLLING
+ *
+ * Never create smooth automatic page movement.
+ */
+
+html,
+body {
+  scroll-behavior: auto !important;
+}
+
+/* ---------------------------------------------------------
+   SEARCH SELECTION
+   --------------------------------------------------------- */
+
+.search-selected-card {
+  outline: 2px solid rgba(185, 109, 59, 0.45);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------
+   FLOATING CATEGORY RAIL
+   ---------------------------------------------------------
+ *
+ * The project has had several generations of floating
+ * navigation styles. These selectors intentionally cover
+ * the common class names so an old layer cannot leave the
+ * rail visible on the hero/home area.
+ */
+
+/*
+ * Hide floating category controls by default.
+ */
+.floating-category-nav,
+.floating-category-rail,
+.floating-categories,
+.category-floating-nav,
+.category-floating-rail,
+.mobile-category-floating,
+.mobile-floating-categories,
+.side-category-nav,
+.side-category-rail,
+.category-side-nav,
+.category-side-rail,
+.category-orbit,
+.category-orbit-nav {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/*
+ * Show them ONLY while a menu section is being browsed.
+ *
+ * The JavaScript below adds .menu-category-mode to body.
+ */
+body.menu-category-mode
+  .floating-category-nav,
+body.menu-category-mode
+  .floating-category-rail,
+body.menu-category-mode
+  .floating-categories,
+body.menu-category-mode
+  .category-floating-nav,
+body.menu-category-mode
+  .category-floating-rail,
+body.menu-category-mode
+  .mobile-category-floating,
+body.menu-category-mode
+  .mobile-floating-categories,
+body.menu-category-mode
+  .side-category-nav,
+body.menu-category-mode
+  .side-category-rail,
+body.menu-category-mode
+  .category-side-nav,
+body.menu-category-mode
+  .category-side-rail,
+body.menu-category-mode
+  .category-orbit,
+body.menu-category-mode
+  .category-orbit-nav {
+  display: flex !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+/* ---------------------------------------------------------
+   SAFE POSITION FOR FLOATING CATEGORY RAIL
+   --------------------------------------------------------- */
+
+@media (max-width: 700px) {
+
+  body.menu-category-mode
+    .floating-category-nav,
+  body.menu-category-mode
+    .floating-category-rail,
+  body.menu-category-mode
+    .floating-categories,
+  body.menu-category-mode
+    .category-floating-nav,
+  body.menu-category-mode
+    .category-floating-rail,
+  body.menu-category-mode
+    .mobile-category-floating,
+  body.menu-category-mode
+    .mobile-floating-categories,
+  body.menu-category-mode
+    .side-category-nav,
+  body.menu-category-mode
+    .side-category-rail,
+  body.menu-category-mode
+    .category-side-nav,
+  body.menu-category-mode
+    .category-side-rail {
+
+    position: fixed !important;
+
+    /*
+     * Keep away from:
+     * - browser top area
+     * - sticky category navigation
+     * - ↑ top button
+     * - bottom navigation
+     */
+    top: 50% !important;
+
+    right: 8px !important;
+
+    bottom: auto !important;
+    left: auto !important;
+
+    transform: translateY(-50%) !important;
+
+    z-index: 380 !important;
+
+    max-height: 42vh;
+
+    overflow: hidden;
+
+    pointer-events: auto !important;
+  }
+
+  /*
+   * Individual circular buttons.
+   */
+  body.menu-category-mode
+    .floating-category-nav button,
+  body.menu-category-mode
+    .floating-category-rail button,
+  body.menu-category-mode
+    .floating-categories button,
+  body.menu-category-mode
+    .category-floating-nav button,
+  body.menu-category-mode
+    .category-floating-rail button,
+  body.menu-category-mode
+    .mobile-category-floating button,
+  body.menu-category-mode
+    .side-category-nav button,
+  body.menu-category-mode
+    .side-category-rail button {
+
+    position: relative !important;
+
+    width: 42px !important;
+    height: 42px !important;
+
+    min-width: 42px !important;
+
+    margin: 4px 0 !important;
+
+    border-radius: 50% !important;
+
+    /*
+     * Solid surface prevents background bleed.
+     */
+    background: #5a2d1b !important;
+
+    border: 1px solid rgba(255, 239, 214, 0.26) !important;
+
+    box-shadow:
+      0 5px 14px rgba(49, 24, 13, 0.20) !important;
+
+    opacity: 1 !important;
+
+    filter: none !important;
+
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* ---------------------------------------------------------
+   ↑ TOP BUTTON SAFETY
+   --------------------------------------------------------- */
+
+.scroll-top,
+.back-to-top,
+.to-top,
+.top-button,
+.scroll-top-button {
+  z-index: 500 !important;
+}
+
+/*
+ * The floating category rail is intentionally below the
+ * top button.
+ */
+
+@media (max-width: 700px) {
+
+  .scroll-top,
+  .back-to-top,
+  .to-top,
+  .top-button,
+  .scroll-top-button {
+    z-index: 500 !important;
+  }
+}
+
+/* ---------------------------------------------------------
+   FEEDBACK BUTTON SAFETY
+   --------------------------------------------------------- */
+
+.feedback-button,
+.feedback-panel-trigger,
+.feedback-trigger {
+  z-index: 510 !important;
+}
+
+/* ---------------------------------------------------------
+   MOBILE BOTTOM NAV SAFETY
+   --------------------------------------------------------- */
+
+.mobile-bottom-nav {
+  z-index: 600 !important;
+}
+
+/* ---------------------------------------------------------
+   SEARCH SAFETY
+   --------------------------------------------------------- */
+
+.hero-search {
+  z-index: 450 !important;
+}
+
+.hero-search input {
+  position: relative;
+  z-index: 451 !important;
+}
+
+/* ---------------------------------------------------------
+   NO BLUR
+   --------------------------------------------------------- */
+
+.sticky-nav,
+.premium-nav-actions,
+.premium-dietary-row,
+.floating-category-nav,
+.floating-category-rail,
+.category-floating-nav,
+.category-floating-rail {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* ---------------------------------------------------------
+   NO BLINKING
+   --------------------------------------------------------- */
+
+.floating-category-nav *,
+.floating-category-rail *,
+.category-floating-nav *,
+.category-floating-rail *,
+.premium-nav-action,
+.premium-dietary-button {
+  animation: none !important;
+}
+
+/* ---------------------------------------------------------
+   NO TRANSFORM JUMPING
+   --------------------------------------------------------- */
+
+.sticky-nav .chips button,
+.premium-nav-action,
+.premium-dietary-button {
+  transform: none;
+}
+
+/* ---------------------------------------------------------
+   MOBILE PAGE SPACE
+   --------------------------------------------------------- */
+
+@media (max-width: 700px) {
+
+  body {
+    padding-bottom:
+      max(94px, env(safe-area-inset-bottom) + 86px) !important;
+  }
+
+  main {
+    padding-bottom: 110px !important;
+  }
+
+  .menu-section:last-child {
+    padding-bottom: 90px !important;
+  }
+}
