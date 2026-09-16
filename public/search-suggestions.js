@@ -1,108 +1,518 @@
-(() => {
+(function () {
+  "use strict";
+
   /*
-   * Chocodew Premium - Live Search Suggestions
+   * Chocodew Premium search suggestions
    *
-   * Responsibilities:
-   * 1. Show suggestions immediately while typing.
-   * 2. Search the complete menu catalog.
-   * 3. Continue working after category changes.
-   * 4. Continue working after language changes.
-   * 5. Open the correct live menu card.
-   * 6. Never interfere with category scrolling.
+   * Compact, relevant and stable.
+   *
+   * Does NOT:
+   * - take over the screen
+   * - automatically scroll the page
+   * - create full-screen overlays
+   * - continuously animate
    */
 
-  const CATEGORY_ICONS = {
-    appetizers: '🍟',
-    salads: '🥗',
-    omlet: '🍳',
-    maggi: '🍜',
-    'fried-chicken': '🍗',
-    'white-pasta': '🍝',
-    'red-pasta': '🍝',
-    burger: '🍔',
-    sandwich: '🥪',
-    subs: '🥖',
-    wraps: '🌯',
-    pizza: '🍕',
-    'fruit-juices': '🍹',
-    'ice-creams': '🍨',
-    desserts: '🍰',
-    mocktails: '🥤',
-    beverages: '☕',
-    'stone-base': '🍫'
-  };
+  var panel = null;
+  var input = null;
+  var lastQuery = "";
 
-  const normalize = (value) => {
-    return String(value || '')
-      .toLowerCase()
-      .trim()
-      .replace(/\s+/g, ' ');
-  };
-
-  const escapeHtml = (value) => {
-    return String(value || '').replace(
-      /[&<>"']/g,
-      character => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#039;'
-      }[character])
+  function getInput() {
+    return (
+      document.querySelector(".hero-search input") ||
+      document.querySelector('input[type="search"]')
     );
-  };
+  }
 
-  /*
-   * Local fallback catalog.
-   *
-   * React will provide the complete catalog through
-   * window.__CHOCODEW_SEARCH_CATALOG__.
-   */
-  const localCatalog = new Map();
+  function getCards() {
+    return Array.prototype.slice.call(
+      document.querySelectorAll("main .menu-section .card")
+    );
+  }
 
-  const getGlobalCatalog = () => {
-    const source =
-      window.__CHOCODEW_SEARCH_CATALOG__;
+  function cleanText(value) {
+    return String(value || "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
 
-    if (!Array.isArray(source)) {
-      return [];
+  function getCardData(card) {
+    var nameElement =
+      card.querySelector("h3") ||
+      card.querySelector("h2") ||
+      card.querySelector(".card-title") ||
+      card.querySelector("[data-name]");
+
+    var name = cleanText(
+      nameElement
+        ? nameElement.textContent
+        : card.dataset.name || ""
+    );
+
+    if (!name) {
+      name = cleanText(card.textContent).slice(0, 80);
     }
 
-    return source;
-  };
+    var section =
+      card.closest(".menu-section");
 
-  /*
-   * Collect currently visible cards.
-   *
-   * This is only a fallback.
-   */
-  const collectVisibleItems = () => {
-    document.querySelectorAll('.menu-section').forEach(section => {
-      const categoryId = section.id || '';
+    var category = section
+      ? cleanText(
+          section.querySelector("h2, h3")
+            ? section.querySelector("h2, h3").textContent
+            : section.id
+        )
+      : "";
 
-      const categoryName =
-        section
-          .querySelector('.section-head h2')
-          ?.textContent
-          ?.trim() || '';
+    var image =
+      card.querySelector("img");
 
-      section.querySelectorAll('.card').forEach(card => {
-        const name =
-          card
-            .querySelector('.card-info h3')
-            ?.textContent
-            ?.trim() || '';
+    var priceElement =
+      card.querySelector(".price") ||
+      card.querySelector("[class*='price']");
 
-        if (!name) {
+    var price = priceElement
+      ? cleanText(priceElement.textContent)
+      : "";
+
+    return {
+      card: card,
+      name: name,
+      category: category,
+      image: image ? image.currentSrc || image.src : "",
+      price: price
+    };
+  }
+
+  function scoreItem(item, query) {
+    var q = query.toLowerCase();
+
+    var name = item.name.toLowerCase();
+    var category = item.category.toLowerCase();
+
+    if (name === q) {
+      return 100;
+    }
+
+    if (name.indexOf(q) === 0) {
+      return 85;
+    }
+
+    if (name.indexOf(q) !== -1) {
+      return 70;
+    }
+
+    if (category.indexOf(q) === 0) {
+      return 60;
+    }
+
+    if (category.indexOf(q) !== -1) {
+      return 50;
+    }
+
+    /*
+     * Search individual words.
+     */
+    var words = q.split(/\s+/).filter(Boolean);
+
+    var matchedWords = 0;
+
+    words.forEach(function (word) {
+      if (
+        name.indexOf(word) !== -1 ||
+        category.indexOf(word) !== -1
+      ) {
+        matchedWords += 1;
+      }
+    });
+
+    if (matchedWords > 0) {
+      return 30 + matchedWords * 5;
+    }
+
+    return 0;
+  }
+
+  function findResults(query) {
+    var items = getCards().map(getCardData);
+
+    return items
+      .map(function (item) {
+        return {
+          item: item,
+          score: scoreItem(item, query)
+        };
+      })
+      .filter(function (entry) {
+        return entry.score > 0;
+      })
+      .sort(function (a, b) {
+        return b.score - a.score;
+      })
+      .slice(0, 7)
+      .map(function (entry) {
+        return entry.item;
+      });
+  }
+
+  function createPanel() {
+    if (panel && document.body.contains(panel)) {
+      return panel;
+    }
+
+    panel = document.createElement("div");
+
+    panel.className = "search-suggestions";
+
+    panel.setAttribute(
+      "role",
+      "listbox"
+    );
+
+    panel.setAttribute(
+      "aria-label",
+      "Menu search suggestions"
+    );
+
+    /*
+     * Attach to hero search, not body.
+     * This keeps it physically tied to the search field.
+     */
+    var container =
+      input.closest(".hero-search");
+
+    if (!container) {
+      container = input.parentElement;
+    }
+
+    if (!container) {
+      return null;
+    }
+
+    container.appendChild(panel);
+
+    return panel;
+  }
+
+  function clearPanel() {
+    if (!panel) {
+      return;
+    }
+
+    panel.innerHTML = "";
+    panel.hidden = true;
+  }
+
+  function makeSuggestion(item) {
+    var button = document.createElement("button");
+
+    button.type = "button";
+
+    button.className = "search-suggestion";
+
+    button.setAttribute(
+      "role",
+      "option"
+    );
+
+    if (item.image) {
+      var image = document.createElement("img");
+
+      image.className = "search-suggestion-image";
+
+      image.src = item.image;
+
+      image.alt = "";
+
+      image.loading = "lazy";
+
+      button.appendChild(image);
+    }
+
+    var content = document.createElement("span");
+
+    content.className =
+      "search-suggestion-content";
+
+    var name = document.createElement("span");
+
+    name.className =
+      "search-suggestion-name";
+
+    name.textContent = item.name;
+
+    content.appendChild(name);
+
+    if (item.category) {
+      var category =
+        document.createElement("span");
+
+      category.className =
+        "search-suggestion-category";
+
+      category.textContent =
+        item.category;
+
+      content.appendChild(category);
+    }
+
+    button.appendChild(content);
+
+    if (item.price) {
+      var price =
+        document.createElement("span");
+
+      price.className =
+        "search-suggestion-price";
+
+      price.textContent =
+        item.price;
+
+      button.appendChild(price);
+    }
+
+    var arrow =
+      document.createElement("span");
+
+    arrow.className =
+      "search-suggestion-arrow";
+
+    arrow.setAttribute(
+      "aria-hidden",
+      "true"
+    );
+
+    arrow.textContent = "›";
+
+    button.appendChild(arrow);
+
+    button.addEventListener(
+      "click",
+      function () {
+        /*
+         * Put the selected item into the actual search box.
+         */
+        input.value = item.name;
+
+        /*
+         * Notify React / native listeners.
+         */
+        input.dispatchEvent(
+          new Event("input", {
+            bubbles: true
+          })
+        );
+
+        input.dispatchEvent(
+          new Event("change", {
+            bubbles: true
+          })
+        );
+
+        clearPanel();
+
+        /*
+         * Explicit user selection:
+         * move directly to the card.
+         */
+        var card = item.card;
+
+        if (!card) {
           return;
         }
 
-        const key =
-          `${categoryId}:${normalize(name)}`;
+        var nav =
+          document.querySelector(".sticky-nav");
 
-        localCatalog.set(key, {
-          name,
-          price:
+        var offset =
+          nav ? nav.offsetHeight : 0;
+
+        var target =
+          window.scrollY +
+          card.getBoundingClientRect().top -
+          offset -
+          16;
+
+        window.scrollTo({
+          top: Math.max(0, target),
+          left: 0,
+          behavior: "auto"
+        });
+
+        /*
+         * Give the selected card a temporary visual state.
+         * No animation.
+         */
+        card.classList.add(
+          "search-selected-card"
+        );
+
+        window.setTimeout(function () {
+          card.classList.remove(
+            "search-selected-card"
+          );
+        }, 1200);
+      }
+    );
+
+    return button;
+  }
+
+  function showSuggestions(query) {
+    query = cleanText(query);
+
+    if (!query || query.length < 1) {
+      clearPanel();
+      return;
+    }
+
+    if (query === lastQuery) {
+      return;
+    }
+
+    lastQuery = query;
+
+    var results =
+      findResults(query);
+
+    var target =
+      createPanel();
+
+    if (!target) {
+      return;
+    }
+
+    target.innerHTML = "";
+
+    if (!results.length) {
+      var empty =
+        document.createElement("div");
+
+      empty.className =
+        "search-suggestions-empty";
+
+      empty.textContent =
+        "No matching dishes found";
+
+      target.appendChild(empty);
+
+      target.hidden = false;
+
+      return;
+    }
+
+    results.forEach(function (item) {
+      target.appendChild(
+        makeSuggestion(item)
+      );
+    });
+
+    target.hidden = false;
+
+    /*
+     * IMPORTANT:
+     * Do not focus or scroll the suggestion list.
+     * The user remains exactly where they are.
+     */
+  }
+
+  function setup() {
+    input = getInput();
+
+    if (!input) {
+      return false;
+    }
+
+    if (
+      input.dataset.searchSuggestionsReady ===
+      "true"
+    ) {
+      return true;
+    }
+
+    input.dataset.searchSuggestionsReady =
+      "true";
+
+    input.setAttribute(
+      "autocomplete",
+      "off"
+    );
+
+    input.addEventListener(
+      "input",
+      function () {
+        showSuggestions(
+          input.value
+        );
+      },
+      {
+        passive: true
+      }
+    );
+
+    input.addEventListener(
+      "keydown",
+      function (event) {
+        if (event.key === "Escape") {
+          clearPanel();
+          return;
+        }
+
+        if (
+          event.key === "Enter" &&
+          panel &&
+          !panel.hidden
+        ) {
+          /*
+           * Do not hijack Enter.
+           * Existing React search behavior continues.
+           */
+          clearPanel();
+        }
+      }
+    );
+
+    document.addEventListener(
+      "click",
+      function (event) {
+        if (!panel || panel.hidden) {
+          return;
+        }
+
+        var container =
+          input.closest(".hero-search");
+
+        if (
+          container &&
+          !container.contains(event.target)
+        ) {
+          clearPanel();
+        }
+      },
+      true
+    );
+
+    return true;
+  }
+
+  var tries = 0;
+
+  var timer = window.setInterval(
+    function () {
+      tries += 1;
+
+      if (setup()) {
+        window.clearInterval(timer);
+        return;
+      }
+
+      if (tries >= 40) {
+        window.clearInterval(timer);
+      }
+    },
+    250
+  );
+})();          price:
             card
               .querySelector('.price strong')
               ?.textContent
