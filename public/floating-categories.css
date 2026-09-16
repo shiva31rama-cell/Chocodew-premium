@@ -1,5 +1,6 @@
 /* Compact circular category wheel: touch-scrollable, hideable, and edge-safe. */
-.floating-category-wheel{position:fixed;right:max(6px,env(safe-area-inset-right));top:50%;width:82px;height:300px;transform:translateY(-50%);z-index:430;pointer-events:none;font-family:'DM Sans',sans-serif}
+.floating-category-wheel{display:none;visibility:hidden;pointer-events:none;position:fixed;right:max(6px,env(safe-area-inset-right));top:50%;width:82px;height:300px;transform:translateY(-50%);z-index:430;font-family:'DM Sans',sans-serif}
+body.menu-category-mode .floating-category-wheel{display:block;visibility:visible;pointer-events:none}
 .floating-category-wheel.is-near-top{opacity:0;visibility:hidden;pointer-events:none}
 .floating-category-wheel.is-hidden{opacity:.96;visibility:visible}
 .floating-category-orbit{position:absolute;inset:10px 0 10px 0;pointer-events:none}
