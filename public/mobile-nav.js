@@ -36,7 +36,8 @@
             : action === 'favourites'
               ? ICONS.heart
               : ICONS.more;
-      return `<button type="button" data-nav="${action}" class="${action === 'order' ? 'nav-order' : ''}" aria-label=""><span class="nav-icon">${icon}</span>${action === 'order' ? '<b class="nav-order-badge" hidden>0</b>' : ''}<span class="nav-label"></span></button>`;
+      const label = LABELS.en[action];
+      return `<button type="button" data-nav="${action}" class="${action === 'order' ? 'nav-order' : ''}" aria-label="${label}">${action === 'order' ? '<b class="nav-order-badge" hidden>0</b>' : ''}<span class="nav-icon">${icon}</span><span class="nav-label">${label}</span></button>`;
     }).join('');
     document.body.appendChild(nav);
 
