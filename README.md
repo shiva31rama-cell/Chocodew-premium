@@ -56,3 +56,7 @@ npm run build
 ## Deployment notes
 
 The project is a client-side Vite application. Cloudflare Pages can serve the generated `dist` directory, with `public/_redirects` preserving SPA navigation and `public/_headers` providing cache/security defaults.
+
+## Project and interview walkthrough
+
+For the customer journey, menu model, React/static architecture, auxiliary script structure and interview questions, see [docs/INTERVIEW_GUIDE.md](docs/INTERVIEW_GUIDE.md).
